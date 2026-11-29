@@ -1,0 +1,2102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>奇遇记</title>
+<style>
+  :root{
+    --bg:#0d0b09; --panel:#171310; --panel2:#1f1a14; --line:#2e2620;
+    --gold:#d4a24e; --gold-bright:#f0c078; --gold-dim:#8a6a35;
+    --text:#e8e0d0; --dim:#9a8f7d; --red:#c0564f;
+    /* 以下为剧本风格可覆盖项（默认 = 夜幕鎏金） */
+    --bg2:#0a0806; --bezel:#241f1a; --paper1:#241c11; --paper2:#171310; --paperline:#3a2f1f;
+    --btn-text:#1a1206; --gold-a:rgba(212,162,78,.08); --gold-a2:rgba(212,162,78,.22);
+    --me1:#3d2f18; --me2:#2c2210; --me-text:#e8e0d0; --font-title:inherit;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:var(--bg);color:var(--text);min-height:100vh;
+    font-family:"PingFang SC","Microsoft YaHei",sans-serif;
+    background-image:radial-gradient(ellipse 70% 40% at 50% -5%,rgba(212,162,78,.07),transparent);
+  }
+  header{
+    position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);display:flex;justify-content:center;gap:14px;
+    padding:13px 16px;flex-wrap:wrap;
+  }
+  .logo{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:2px;font-size:16px}
+  .logo .mk{width:24px;height:24px;border:2px solid var(--gold);transform:rotate(45deg);
+    display:flex;align-items:center;justify-content:center}
+  .logo .mk span{transform:rotate(-45deg);font-size:12px;color:var(--gold)}
+  .tabs{display:flex;gap:5px;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:4px}
+  .tabs button{border:none;background:transparent;color:var(--dim);padding:6px 16px;border-radius:99px;cursor:pointer;font-size:12.5px}
+  .tabs button.active{background:var(--gold);color:#1a1206;font-weight:600}
+
+  .stage{max-width:1000px;margin:0 auto;padding:26px 16px 70px}
+  .flow-banner{
+    display:flex;justify-content:center;align-items:center;gap:0;flex-wrap:wrap;
+    margin:0 auto 30px;font-size:12px;color:var(--dim);
+  }
+  .fb{padding:7px 14px;border:1px solid var(--line);border-radius:99px;background:var(--panel);white-space:nowrap}
+  .fb b{color:var(--gold-bright);font-weight:600}
+  .fb.on{border-color:var(--gold-dim)}
+  .arrow{margin:0 6px;color:var(--gold-dim)}
+
+  /* ============ 玩家屏（真机上直接铺满，不画手机壳） ============ */
+  .phone-wrap{display:block}
+  .phone{
+    width:100%;max-width:560px;height:100dvh;margin:0 auto;
+    background:var(--bg2);overflow:hidden;display:flex;flex-direction:column;position:relative;
+    transition:background .4s;
+  }
+  body.ply .stage{padding:0}
+  .screen{flex:1;overflow-y:auto;scrollbar-width:none;position:relative;background:var(--bg2);transition:background .4s;color:var(--text)}
+  .screen::-webkit-scrollbar{display:none}
+
+  /* ===== 剧本风格（每个剧本绑定一种，挂在 .phone 上） ===== */
+  .sk-zhusha{--bg:#f2ebdf;--bg2:#e9e1d2;--bezel:#5a4a3c;--panel:#faf6ee;--panel2:#f0e9dc;--line:#d6c9b4;
+    --gold:#b3432c;--gold-bright:#c9502f;--gold-dim:#cf8b7a;--text:#2b2521;--dim:#7a6f62;--red:#b3432c;
+    --paper1:#fbf8f2;--paper2:#f3ece0;--paperline:#d2c3ac;--btn-text:#fdf9f3;--me-text:#fff;
+    --gold-a:rgba(179,67,44,.08);--gold-a2:rgba(179,67,44,.16);--me1:#b3432c;--me2:#9c3824;
+    --font-title:"Songti SC","Noto Serif SC",Georgia,serif}
+  .sk-dianlan{--bg:#eef0ea;--bg2:#e2e6dd;--bezel:#3a4a55;--panel:#f7f9f5;--panel2:#e8ede4;--line:#c1cdc7;
+    --gold:#1f4e79;--gold-bright:#2a659f;--gold-dim:#6f94b8;--text:#1f2a33;--dim:#5e6b74;--red:#a33a2e;
+    --paper1:#ffffff;--paper2:#eef3ee;--paperline:#b4c6d4;--btn-text:#fff;--me-text:#fff;
+    --gold-a:rgba(31,78,121,.08);--gold-a2:rgba(31,78,121,.14);--me1:#1f4e79;--me2:#163a5c;
+    --font-title:"Songti SC","Noto Serif SC",Georgia,serif}
+  .sk-lanshai{--bg:#0e2a47;--bg2:#0a2140;--bezel:#1a2a40;--panel:#12305a;--panel2:#163a6b;--line:#2a4e7a;
+    --gold:#f2d16b;--gold-bright:#ffe08a;--gold-dim:#b8a060;--text:#dce9f5;--dim:#9fb6cc;--red:#f08a8a;
+    --paper1:#12305a;--paper2:#0e2a47;--paperline:#2a4e7a;--btn-text:#0e2a47;--me-text:#0e2a47;
+    --gold-a:rgba(242,209,107,.1);--gold-a2:rgba(242,209,107,.2);--me1:#f2d16b;--me2:#dfbc52;
+    --font-title:"Songti SC","Noto Serif SC",Georgia,serif}
+  .sk-baozhi{--bg:#ece6d8;--bg2:#e0d9c8;--bezel:#4a4a4a;--panel:#f6f1e6;--panel2:#e9e2d2;--line:#bdb4a2;
+    --gold:#1c1c1c;--gold-bright:#000;--gold-dim:#6a6a6a;--text:#1c1c1c;--dim:#666;--red:#8c2f2f;
+    --paper1:#f8f4ea;--paper2:#ece5d6;--paperline:#1c1c1c;--btn-text:#ece6d8;--me-text:#ece6d8;
+    --gold-a:rgba(28,28,28,.06);--gold-a2:rgba(28,28,28,.1);--me1:#1c1c1c;--me2:#000;
+    --font-title:"Noto Serif SC","Songti SC",serif}
+  .sk-xuanzhi{--bg:#f6f3ec;--bg2:#eee9df;--bezel:#5c554a;--panel:#fbf9f4;--panel2:#f0ece3;--line:#d6cfc0;
+    --gold:#8c3b2e;--gold-bright:#a3482f;--gold-dim:#c08a7f;--text:#2a2a2a;--dim:#777;--red:#8c3b2e;
+    --paper1:#fbf9f4;--paper2:#f2eee5;--paperline:#cbc3b2;--btn-text:#f6f3ec;--me-text:#fff;
+    --gold-a:rgba(140,59,46,.07);--gold-a2:rgba(140,59,46,.12);--me1:#8c3b2e;--me2:#722d21;
+    --font-title:"Songti SC","Noto Serif SC",Georgia,serif}
+  .sk-niupi{--bg:#d9c7a3;--bg2:#cbb891;--bezel:#5a4a36;--panel:#e6d7b7;--panel2:#d3c19a;--line:#a8926a;
+    --gold:#7a2e1f;--gold-bright:#8f3624;--gold-dim:#b07a6a;--text:#3a2f22;--dim:#6e5e48;--red:#7a2e1f;
+    --paper1:#e9dcc0;--paper2:#dbc9a4;--paperline:#a8926a;--btn-text:#f3e9d6;--me-text:#fff;
+    --gold-a:rgba(122,46,31,.08);--gold-a2:rgba(122,46,31,.14);--me1:#7a2e1f;--me2:#602418;
+    --font-title:"Courier New",monospace,"PingFang SC",sans-serif}
+
+  .prog{display:flex;align-items:center;justify-content:center;gap:0;padding:40px 20px 6px}
+  .pd{width:12px;height:12px;border-radius:50%;background:var(--line);border:2px solid transparent;transition:.4s}
+  .pd.done{background:var(--gold);box-shadow:0 0 10px var(--gold-a2)}
+  .pd.cur{border-color:var(--gold-bright);background:var(--panel)}
+  .pln{width:52px;height:2px;background:var(--line);margin:0 -4px}
+  .pln.done{background:var(--gold)}
+  .prog-label{text-align:center;font-size:10.5px;color:var(--dim);letter-spacing:3px;margin-bottom:4px}
+
+  /* 封面 */
+  .cover{height:auto;min-height:calc(100dvh - 50px);display:flex;flex-direction:column;justify-content:flex-end;padding:26px 24px 28px;
+    background:radial-gradient(ellipse 80% 45% at 65% 18%,var(--gold-a2),transparent),
+    linear-gradient(180deg,var(--paper1),var(--bg2))}
+  .cover .bd{align-self:flex-start;font-size:10px;letter-spacing:3px;color:var(--gold);
+    border:1px solid var(--gold-dim);padding:4px 11px;margin:24px 0 16px}
+  .cover h1{font-family:var(--font-title);font-size:36px;font-weight:800;letter-spacing:2px;line-height:1.3;margin-bottom:12px}
+  .cover h1 em{font-style:normal;color:var(--gold)}
+  .cover p{font-size:13px;color:var(--dim);line-height:1.9;margin-bottom:20px}
+  .cover .meta{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:24px}
+  .cover .meta span{font-size:10.5px;color:var(--dim);border:1px solid var(--line);padding:3px 9px;border-radius:99px}
+  .btn{display:block;width:100%;border:none;cursor:pointer;color:var(--btn-text);font-weight:700;
+    background:linear-gradient(135deg,var(--gold-bright),var(--gold));padding:15px;border-radius:12px;
+    font-size:15px;letter-spacing:4px;transition:.2s;box-shadow:0 8px 24px var(--gold-a2)}
+  .btn:hover{transform:translateY(-2px)}
+  .btn.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold-dim);letter-spacing:1px;font-weight:600;font-size:12.5px}
+  .cover .ft{margin-top:12px;text-align:center;font-size:10.5px;color:var(--dim)}
+  .mode-sel{display:flex;gap:8px;margin-bottom:18px}
+  .msel{flex:1;padding:12px;border-radius:11px;border:1px solid var(--line);background:var(--panel);
+    color:var(--dim);font-size:13px;cursor:pointer;transition:.2s;font-family:inherit}
+  .msel.on{border-color:var(--gold);color:var(--gold-bright);background:var(--gold-a);font-weight:600}
+  .duo-box{margin-top:12px;background:var(--panel);border:1px dashed var(--gold-dim);border-radius:11px;padding:12px 14px}
+  .duo-box .dt{font-size:10px;letter-spacing:2px;color:var(--gold);margin-bottom:8px}
+  .dsw{display:flex;gap:6px;margin-bottom:9px}
+  .dbtn{border:1px solid var(--line);background:transparent;color:var(--dim);font-size:11px;
+    padding:5px 12px;border-radius:99px;cursor:pointer;font-family:inherit}
+  .dbtn.on{border-color:var(--gold-dim);color:var(--gold-bright);background:var(--gold-a)}
+  .dtxt{font-size:12.5px;line-height:1.8;color:var(--text)}
+  /* 首页剧本库 */
+  .home{padding:36px 18px 30px;min-height:100%}
+  .home .hh{font-family:var(--font-title);font-size:22px;font-weight:800;letter-spacing:3px;margin-bottom:4px}
+  .home .hs{font-size:11px;color:var(--dim);margin-bottom:10px}
+  .hh-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .hh-row .hh{flex:1}
+  .share-btn{border:1px solid var(--gold-dim);background:transparent;color:var(--gold);border-radius:99px;padding:6px 13px;font-size:12px;letter-spacing:1px;cursor:pointer;font-family:inherit;white-space:nowrap}
+  .share-btn:hover{color:var(--gold-bright);border-color:var(--gold)}
+  .fchips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+  .fchips::-webkit-scrollbar{display:none}
+  .fchip{flex-shrink:0;border:1px solid var(--line);background:var(--panel);color:var(--dim);border-radius:99px;padding:6px 13px;font-size:12px;cursor:pointer;font-family:inherit;white-space:nowrap;letter-spacing:.5px}
+  .fchip.on{border-color:var(--gold);color:var(--gold-bright);background:var(--gold-a)}
+  .cover-links{display:flex;justify-content:space-between;gap:12px}
+  .cover-links .back-link{margin-top:14px}
+  .info-row{margin-bottom:10px}
+  .series-row select{background:var(--panel2);border:1px solid var(--line);color:var(--text);font-size:12px;padding:8px 10px;border-radius:9px;outline:none;font-family:inherit;cursor:pointer}
+  .series-row select:focus{border-color:var(--gold-dim)}
+  /* 编辑端：信息表单 + 实时预览 */
+  .info-wrap{display:grid;grid-template-columns:1fr 300px;gap:14px;align-items:start;margin-bottom:4px}
+  .info-pv{position:sticky;top:12px}
+  .pv-t{font-size:10.5px;letter-spacing:2px;color:var(--gold);margin:0 0 8px 2px}
+  .pv-t small{color:var(--dim);letter-spacing:.5px;margin-left:6px}
+  .scard.pvcard{cursor:default}
+  .scard.pvcard:hover{transform:none;border-color:var(--line)}
+  @media(max-width:899px){.info-wrap{grid-template-columns:1fr}.info-pv{position:static;order:-1}}
+  .home .scard .st2{padding-right:0}
+  .home .script-grid{grid-template-columns:1fr;gap:12px;margin-bottom:0}
+  .shelf{margin-bottom:22px}
+  .shelf-h{display:flex;align-items:baseline;gap:12px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
+  .shelf-n{font-size:14px;font-weight:700;letter-spacing:1px}
+  .shelf-m{font-size:10.5px;color:var(--dim);letter-spacing:1px}
+  .scard.locked{opacity:.55;cursor:default}
+  .scard.locked:hover{transform:none;border-color:var(--line)}
+  /* 逐字浮现 */
+  .tw{transition:opacity .08s}
+  .tw-wait{opacity:0 !important;transition:opacity .45s;pointer-events:none}
+  /* 创作者端登录门 + 账号 */
+  .gate{position:fixed;inset:0;z-index:300;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+    background:radial-gradient(ellipse 80% 45% at 65% 18%,var(--gold-a2),transparent),linear-gradient(180deg,var(--paper1),var(--bg2));
+    color:var(--text);text-align:center;padding:24px}
+  .gate.show{display:flex}
+  .gate .g-logo{width:64px;height:64px;border:2px solid var(--gold-dim);color:var(--gold);display:flex;align-items:center;justify-content:center;
+    font-family:var(--font-title);font-size:34px;font-weight:800;transform:rotate(45deg);margin-bottom:8px}
+  .gate .g-logo span{transform:rotate(-45deg)}
+  .gate h2{margin:0;font-size:24px;letter-spacing:6px;font-family:var(--font-title)}
+  .gate .g-sub{margin:0;font-size:12px;letter-spacing:3px;color:var(--dim)}
+  .gate .btn{width:auto;padding:14px 36px;text-decoration:none;display:inline-block;margin-top:14px}
+  .gate .g-note{font-size:11.5px;color:var(--dim);line-height:1.8;max-width:320px}
+  .gate .g-err{font-size:12px;color:#c96a5a}
+  .gate .g-pw{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+  .gate .g-pw input{background:var(--panel);border:1px solid var(--line);color:var(--text);font-size:14px;padding:12px 14px;border-radius:10px;outline:none;text-family:inherit;letter-spacing:2px;text-align:center;width:220px}
+  .gate .g-pw input:focus{border-color:var(--gold-dim)}
+  .gate .g-pw .btn{margin-top:0;width:auto;padding:12px 18px;letter-spacing:2px}
+  .me{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim)}
+  .me b{color:var(--gold-bright);font-weight:600;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .me .btn{width:auto;padding:6px 12px;font-size:11px;letter-spacing:1px}
+  .tw-skip{position:fixed;right:16px;bottom:18px;z-index:80;padding:9px 14px;border:1px solid var(--gold-dim);border-radius:99px;
+    background:var(--panel);color:var(--dim);font-size:12px;font-family:inherit;letter-spacing:1px;cursor:pointer}
+  .tw-skip:hover{color:var(--gold-bright)}
+  .combo-bar{margin-top:16px}
+  .combo-bar .ct{font-size:11px;color:var(--dim);margin-bottom:8px}
+  .combo-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+  .chip{border:1px solid var(--line);background:var(--panel);color:var(--dim);font-size:11px;
+    padding:6px 12px;border-radius:99px;cursor:pointer;font-family:inherit}
+  .chip.on{border-color:var(--gold);color:var(--gold-bright);background:var(--gold-a)}
+
+  /* 剧情态 */
+  .state{padding:14px 24px 30px;display:flex;flex-direction:column;min-height:calc(100% - 70px)}
+  .letter{
+    background:linear-gradient(160deg,var(--paper1),var(--paper2));border:1px solid var(--paperline);border-radius:14px;
+    padding:22px 20px 24px;position:relative;flex:1;
+  }
+  .letter::before{content:"";position:absolute;top:12px;left:20px;right:20px;height:1px;
+    background:linear-gradient(90deg,transparent,var(--paperline),transparent)}
+  .eyebrow{font-size:10px;letter-spacing:4px;color:var(--gold);margin-bottom:10px}
+  .ltitle{font-family:var(--font-title);font-size:19px;font-weight:800;letter-spacing:1px;margin-bottom:16px}
+  .lbody{font-size:14px;line-height:2.15;color:var(--text)}
+  .lbody em{font-style:normal;color:var(--gold-bright)}
+  .lbody p{margin-bottom:14px}
+  .lbody p:last-child{margin-bottom:0}
+
+  /* 任务卡 */
+  .task{
+    background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--gold);
+    border-radius:13px;padding:16px 18px;margin-top:14px;
+  }
+  .task .tt{font-size:10px;letter-spacing:3px;color:var(--gold);margin-bottom:10px}
+  .task .row{display:flex;gap:10px;margin-bottom:10px}
+  .task .row:last-child{margin-bottom:0}
+  .task .ic{font-size:14px;width:20px;flex-shrink:0;text-align:center}
+  .task .tx{font-size:13px;line-height:1.8}
+  .task .tx b{color:var(--gold-bright)}
+  .task .tx small{display:block;color:var(--dim);font-size:11px}
+
+  .btn-row{display:flex;gap:9px;margin-top:16px}
+  .btn-row .btn{letter-spacing:1px;font-size:13.5px;padding:13px}
+  .btn.sml{width:auto;padding:9px 18px;border-radius:9px;font-size:12.5px;letter-spacing:1px}
+
+  /* 分步路线 / 支线 / 配图 */
+  .steps{margin:0;padding-left:0;list-style:none;counter-reset:st}
+  .steps li{position:relative;padding-left:22px;margin-bottom:4px;counter-increment:st}
+  .steps li::before{content:counter(st);position:absolute;left:0;top:2px;width:15px;height:15px;border-radius:50%;
+    border:1px solid var(--gold-dim);color:var(--gold);font-size:9px;display:flex;align-items:center;justify-content:center}
+  .task .tx.side{display:flex;flex-wrap:wrap;gap:6px}
+  .task .tx.side span{font-size:11px;border:1px dashed var(--gold-dim);border-radius:99px;padding:2px 9px;color:var(--dim)}
+  .cimg{margin-top:14px;border:1px solid var(--paperline);border-radius:10px;overflow:hidden;background:var(--paper2);
+    display:flex;align-items:center;justify-content:center}
+  .cimg svg{display:block;width:100%;height:auto}
+  .cimg img{display:block;width:100%;height:auto}
+  .cimg.ph{border-style:dashed;padding:22px 12px;font-size:11px;color:var(--dim);letter-spacing:2px}
+  .back-link{margin-top:14px;background:none;border:none;color:var(--dim);font-size:11.5px;cursor:pointer;font-family:inherit;letter-spacing:1px}
+  .back-link:hover{color:var(--gold)}
+  .prog{position:relative}
+  .exit{position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 9px);height:34px;padding:0 12px 0 9px;border-radius:99px;border:1px solid var(--line);background:var(--panel);
+    color:var(--dim);font-size:13px;letter-spacing:1px;cursor:pointer;z-index:70;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+  .exit:hover{color:var(--gold);border-color:var(--gold-dim)}
+  /* 页内确认条（替代浏览器弹窗） */
+  .ask{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.55)}
+  .ask-box{background:var(--panel);border:1px solid var(--gold-dim);border-radius:16px;padding:22px 20px;max-width:340px;width:100%;animation:fu .2s}
+  .ask-box .aq{font-size:14.5px;line-height:1.7;color:var(--text);margin-bottom:16px}
+  .ask-box .abtns{display:flex;gap:10px}
+  .ask-box .abtns .btn{margin:0}
+
+  /* 长卷版式 */
+  .scroll-flow{padding:6px 22px 40px}
+  .sch{padding:22px 0 10px;border-bottom:1px dashed var(--line)}
+  .sch.sdone{opacity:.5}
+  .sok{margin:12px 0 4px;font-size:12.5px;line-height:1.9;color:var(--dim);padding:10px 14px;
+    border-left:2px solid var(--gold-dim);background:var(--panel);border-radius:0 10px 10px 0}
+  .sok b{color:var(--gold);margin-right:6px}
+  .scue{margin:18px 0 8px;text-align:center;font-size:10px;letter-spacing:4px;color:var(--gold-dim)}
+  .scue::before,.scue::after{content:"—";margin:0 8px}
+
+  /* 验证态 */
+  .verify-box{margin-top:16px}
+  .vinput{
+    width:100%;background:var(--panel);border:1px solid var(--line);color:var(--text);
+    font-size:16px;letter-spacing:3px;padding:13px;border-radius:11px;outline:none;text-align:center;
+  }
+  .vinput:focus{border-color:var(--gold-dim)}
+  .err{font-size:11.5px;color:var(--red);margin-top:9px;display:none;line-height:1.7}
+  .err.show{display:block;animation:shk .4s}
+  @keyframes shk{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  .hint-btn{border:none;background:transparent;color:var(--gold-dim);cursor:pointer;font-size:11.5px;margin-top:10px;padding:5px 0}
+  .hint-btn:hover{color:var(--gold)}
+  .hint-txt{font-size:12px;line-height:1.8;color:var(--dim);background:var(--panel);
+    border-radius:9px;padding:10px 13px;margin-top:7px;display:none}
+  .hint-txt.show{display:block;animation:fu .3s}
+  @keyframes fu{from{opacity:0;transform:translateY(5px)}to{opacity:1}}
+
+  .photos{display:flex;gap:9px;justify-content:center;margin-top:16px}
+  .po{width:100px;cursor:pointer;border-radius:11px;overflow:hidden;border:2px solid var(--line);background:var(--panel);transition:.2s}
+  .po:hover{border-color:var(--gold-dim);transform:translateY(-2px)}
+  .po .ph{height:72px;display:flex;align-items:center;justify-content:center}
+  .po .pl{font-size:10px;color:var(--dim);text-align:center;padding:6px 3px}
+  .po.wrong{animation:shk .4s;border-color:var(--red)}
+  .po.right{border-color:var(--gold);box-shadow:0 0 16px var(--gold-a2)}
+
+  .chat{display:flex;flex-direction:column;gap:10px;margin-top:16px;min-height:180px}
+  .chat-list{display:flex;flex-direction:column;gap:10px;flex:1;overflow-y:auto;scrollbar-width:none}
+  .chat-list::-webkit-scrollbar{display:none}
+  .msg{max-width:85%;padding:10px 13px;border-radius:13px;font-size:13px;line-height:1.8}
+  .msg.npc{align-self:flex-start;background:var(--panel2);border:1px solid var(--line);border-bottom-left-radius:4px}
+  .msg.me{align-self:flex-end;color:var(--me-text);background:linear-gradient(135deg,var(--me1),var(--me2));border:1px solid var(--gold-dim);border-bottom-right-radius:4px}
+  .msg .who{font-size:9.5px;color:var(--gold-dim);letter-spacing:1px;margin-bottom:3px}
+  .chat-in{display:flex;gap:8px;padding-top:8px}
+  .chat-in input{flex:1;background:var(--panel);border:1px solid var(--line);color:var(--text);
+    font-size:13.5px;padding:11px 13px;border-radius:10px;outline:none}
+  .chat-in input:focus{border-color:var(--gold-dim)}
+  .chat-in button{border:none;cursor:pointer;background:var(--gold);color:var(--btn-text);font-weight:600;
+    padding:0 16px;border-radius:10px;font-size:13px}
+
+  /* 通关闪层 */
+  .flash{position:fixed;inset:0;z-index:99;display:none;align-items:center;justify-content:center;
+    background:rgba(10,8,6,.93);backdrop-filter:blur(4px)}
+  .flash.show{display:flex;animation:fu .3s}
+  .fc{text-align:center;padding:30px;max-width:320px}
+  .fc .ic{font-size:40px;margin-bottom:12px}
+  .fc h3{font-size:19px;color:var(--gold-bright);letter-spacing:2px;margin-bottom:9px}
+  .fc p{font-size:12.5px;color:var(--dim);line-height:1.9}
+
+  /* 结局 */
+  .ending{min-height:100%;padding:44px 24px 40px;display:flex;flex-direction:column;
+    background:radial-gradient(ellipse 90% 50% at 50% 0%,var(--gold-a2),transparent),var(--bg2)}
+  .ending h2{font-family:var(--font-title);text-align:center;font-size:22px;letter-spacing:6px;color:var(--gold-bright);margin-bottom:4px}
+  .ending .sub{text-align:center;font-size:10px;color:var(--dim);letter-spacing:3px;margin-bottom:22px}
+  .mem{background:linear-gradient(160deg,var(--paper1),var(--paper2) 60%);border:1px solid var(--gold-dim);
+    border-radius:16px;padding:24px 20px}
+  .mem .seal{width:58px;height:58px;margin:0 auto 12px;border:2px solid var(--gold);border-radius:50%;
+    display:flex;align-items:center;justify-content:center;transform:rotate(-12deg);font-size:20px;color:var(--gold)}
+  .mem h3{text-align:center;font-size:16.5px;color:var(--gold-bright);letter-spacing:2px;margin-bottom:14px}
+  .mem p{font-size:12.5px;line-height:2.1;color:var(--dim);text-align:justify}
+  .mem p b{color:var(--text)}
+  .stats{display:flex;gap:7px;margin:20px 0}
+  .ms{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:11px 4px;text-align:center}
+  .ms .v{font-size:16px;font-weight:700;color:var(--gold-bright)}
+  .ms .k{font-size:9.5px;color:var(--dim);margin-top:3px;letter-spacing:1px}
+  .ending .ft{text-align:center;font-size:10.5px;color:var(--dim);margin-top:12px;line-height:1.8}
+
+  /* ============ 流程侧注 ============ */
+  .side{flex:1;min-width:260px;max-width:330px}
+  .side h4{font-size:13px;color:var(--gold);letter-spacing:2px;margin-bottom:14px}
+  .step{border:1px solid var(--line);border-left:3px solid var(--gold-dim);border-radius:11px;
+    padding:13px 15px;margin-bottom:10px;background:var(--panel)}
+  .step.on{border-left-color:var(--gold);background:var(--panel2)}
+  .step .st{font-size:12.5px;font-weight:700;margin-bottom:4px}
+  .step .sd{font-size:11.5px;color:var(--dim);line-height:1.8}
+  .step .sd b{color:var(--gold-bright)}
+  .side .note{font-size:11px;color:var(--dim);line-height:1.9;border-top:1px dashed var(--line);
+    margin-top:16px;padding-top:14px}
+  .side .note b{color:var(--gold)}
+
+  /* ============ 创作者端 ============ */
+  .creator{display:flex;flex-direction:column;gap:18px}
+  .cr-intro{font-size:12.5px;color:var(--dim);line-height:2;text-align:center}
+  .cr-intro b{color:var(--gold-bright)}
+  .cards{display:flex;flex-direction:column;gap:14px}
+  .ccard{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px 20px;
+    animation:fu .3s}
+  .ccard .ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .ccard .cn{font-size:14.5px;font-weight:700}
+  .ccard .cp{font-size:10px;color:var(--dim)}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:10.5px;letter-spacing:2px;color:var(--gold);margin-bottom:6px}
+  .field textarea,.field select,.field input{
+    width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+    color:var(--text);font-size:12.5px;padding:10px 12px;outline:none;font-family:inherit;line-height:1.8;resize:none;
+  }
+  .field textarea:focus,.field select:focus,.field input:focus{border-color:var(--gold-dim)}
+  .field select{appearance:none;cursor:pointer}
+  input::placeholder,textarea::placeholder{color:var(--dim);opacity:1}
+  .frow{display:flex;gap:10px}
+  .frow .field{flex:1}
+  .ccard .hint-list{font-size:11px;color:var(--dim);line-height:1.9;background:var(--panel2);
+    border-radius:9px;padding:9px 12px;margin-bottom:12px}
+  .ccard .hint-list b{color:var(--gold)}
+  .cr-actions{display:flex;gap:10px;justify-content:center}
+  .cr-actions .btn{width:auto;padding:12px 34px;font-size:13px;letter-spacing:2px}
+
+  /* 卡片编辑：类型驱动答案区 / 图片 */
+  .ccard .del{background:none;border:1px solid var(--line);color:var(--dim);font-size:10.5px;padding:4px 10px;border-radius:99px;cursor:pointer;font-family:inherit}
+  .ccard .del:hover{color:var(--red);border-color:var(--red)}
+  .tdesc{font-size:10.5px;color:var(--dim);margin-top:6px;line-height:1.7}
+  .mini-btns{display:flex;gap:8px;margin-top:4px}
+  .mini-btns .btn{width:auto;padding:7px 12px;font-size:11px}
+  .opt-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .opt-row>input:first-child{width:16px;height:16px;flex-shrink:0;accent-color:var(--gold)}
+  .opt-row>input:last-child{flex:1;margin:0}
+  .imgbox .thumb{width:100%;height:120px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block;background:var(--paper2,#171310)}
+  .thumb.ph{display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--dim);border-style:dashed}
+  .thumb.svg{overflow:hidden}.thumb.svg svg{width:100%;height:100%}
+  .img-btns{display:flex;gap:8px;margin-top:8px}
+  .img-btns .btn{width:auto;padding:8px 14px;font-size:11.5px}
+  /* 玩家端：多空 / 选项 */
+  .mlabel{font-size:11px;color:var(--dim);letter-spacing:1px;margin:14px 0 10px;text-align:center}
+  .vinput.mi{margin-bottom:8px}
+  .choices{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+  .cho{width:100%;text-align:left;padding:13px 16px;border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:14px;cursor:pointer;font-family:inherit;transition:.15s}
+  .cho:hover{border-color:var(--gold-dim)}
+  .cho.on{border-color:var(--gold);background:var(--gold-a);color:var(--gold-bright)}
+  .cho.right{border-color:var(--gold);box-shadow:0 0 14px var(--gold-a2)}
+  .cho.wrong{animation:shk .4s;border-color:var(--red)}
+  /* ============ V3：剧本库 ============ */
+  .script-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin-bottom:22px}
+  .scard{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;
+    cursor:pointer;transition:.2s;position:relative;overflow:hidden}
+  .scard:hover{border-color:var(--gold-dim);transform:translateY(-2px)}
+  .sact{display:flex;gap:6px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+  .sact .btn{width:auto;padding:6px 10px;font-size:11px;letter-spacing:1px}
+  .sact .btn.danger{color:#c96a5a;border-color:rgba(201,106,90,.45);background:transparent}
+  .sact .btn.danger:hover{background:rgba(201,106,90,.1)}
+  .scard.trashed{opacity:.7}
+  .scard.trashed:hover{transform:none;border-color:var(--line)}
+  .scard.trashed .scover{filter:grayscale(1);opacity:.6}
+  .lib-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .lib-t{font-size:14px;font-weight:700;letter-spacing:2px}
+  .lib-t span{font-weight:400;font-size:11px;color:var(--dim);margin-left:8px;letter-spacing:1px}
+  #trashBtn{width:auto;padding:6px 12px}
+  #trashBtn.has{color:var(--gold-bright);border-color:var(--gold)}
+  .trash-note{font-size:11.5px;color:var(--dim);margin:-8px 0 16px;letter-spacing:.5px}
+  /* 封面块：字号随字数缩放（--cs 基准），竖排由 .cv.vt 控制 */
+  .scover{border-radius:10px;display:flex;align-items:center;
+    justify-content:center;font-size:var(--cs,24px);color:var(--gold);letter-spacing:4px;line-height:1;font-weight:700;font-family:var(--font-title);
+    background:linear-gradient(150deg,var(--paper1),var(--paper2));border:1px solid var(--paperline)}
+  .scover .cv.vt{writing-mode:vertical-rl;letter-spacing:3px;line-height:1}
+  /* 卡片 = 小书封 + 文字，底部一行标签 */
+  .scard{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center}
+  .scard>.scover{grid-column:1;grid-row:1;margin:0}
+  .scard .cover-face{width:84px;height:112px;--cs:20px;margin:0;border-radius:8px;box-shadow:none}
+  .scard .cover-face .cv.vt{letter-spacing:2px}
+  .scard .cover-face::after{font-size:8px;bottom:7px;letter-spacing:3px}
+  .scard .sbody{grid-column:2;grid-row:1;min-width:0}
+  .scard>.sm2,.scard>.sact{grid-column:1/-1}
+  .scard .sm2{margin-top:12px}
+  .scard .sa2{font-size:10.5px;color:var(--dim);margin-bottom:9px;letter-spacing:.5px}
+  .scard .sbody .sa2:last-child,.scard .sbody .sd2:last-child,.scard .sbody .st2:last-child{margin-bottom:0}
+  /* 开始界面：竖版书封 */
+  .cover-face{width:150px;height:200px;--cs:34px;border-radius:10px;margin-bottom:auto;position:relative;overflow:hidden;
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-family:var(--font-title);letter-spacing:4px;line-height:1;
+    box-shadow:0 14px 34px rgba(0,0,0,.28);flex-shrink:0;border:1px solid rgba(255,255,255,.08)}
+  .cover-face::after{content:'奇遇记';position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:9px;letter-spacing:4px;
+    opacity:.55;writing-mode:horizontal-tb;font-family:inherit;font-weight:400}
+  .cover .byline{font-size:11.5px;color:var(--dim);letter-spacing:1px;margin:-4px 0 16px}
+  .scard .st2{font-size:14.5px;font-weight:700;margin-bottom:5px;padding-right:60px}
+  .scard .sd2{font-size:11.5px;color:var(--dim);line-height:1.8;margin-bottom:9px}
+  .scard .sm2{font-size:10.5px;color:var(--dim);border-top:1px solid var(--line);padding-top:9px;
+    display:flex;justify-content:space-between}
+  .scard .sm2 b{color:var(--gold-bright);font-weight:600}
+  .badge2{position:absolute;top:14px;right:14px;font-size:10px;padding:3px 9px;border-radius:99px;letter-spacing:1px}
+  .badge2.pub{background:rgba(127,176,105,.12);color:#7fb069;border:1px solid rgba(127,176,105,.4)}
+  .badge2.dft{background:rgba(212,162,78,.1);color:var(--gold);border:1px solid var(--gold-dim)}
+  .ed-head{display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+  .ed-info{flex:1;min-width:160px}
+  .ed-t{font-size:17px;font-weight:700;letter-spacing:1px}
+  .ed-s{font-size:11px;color:var(--dim);margin-top:4px}
+  .ed-set{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--dim)}
+  .ed-set select{background:var(--panel2);border:1px solid var(--line);color:var(--text);font-size:12px;padding:8px 10px;border-radius:9px;outline:none;cursor:pointer}
+  .ed-set label{margin-left:6px}
+  .series-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-2px 0 14px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;background:var(--panel)}
+  .series-row .sr-t{font-size:10.5px;letter-spacing:2px;color:var(--gold);flex-shrink:0}
+  .series-row input{flex:1;min-width:180px;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-size:12px;padding:8px 10px;border-radius:9px;outline:none;font-family:inherit}
+  .series-row input:focus{border-color:var(--gold-dim)}
+
+  .toast{position:fixed;top:64px;left:50%;transform:translateX(-50%) translateY(-14px);
+    background:var(--panel2);border:1px solid var(--gold-dim);color:var(--text);font-size:12.5px;
+    padding:10px 20px;border-radius:99px;z-index:200;opacity:0;transition:.35s;pointer-events:none;
+    box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* ============ 桌面端（≥900px）：去手机壳，舞台 + 卷宗双栏 ============ */
+  @media (min-width:900px){
+    .stage{max-width:1240px}
+    #playerMode .phone{width:100%;max-width:none;height:auto;min-height:calc(100vh - 50px);background:transparent}
+    #playerMode .screen{overflow:visible}
+    /* 首页 */
+    .home{padding:48px 8px 40px}
+    .home .hh{font-size:36px;letter-spacing:5px}
+    .home .hs{font-size:13px;margin-bottom:26px}
+    .home .script-grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+    .home .scard{padding:18px}
+    .home .scard .cover-face{width:104px;height:139px;--cs:24px}
+    .combo-bar{margin-top:30px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+    .combo-bar .ct{margin:0}
+    .combo-chips{margin:0}
+    .combo-bar .btn{width:auto;padding:10px 26px;letter-spacing:1px;font-size:13px}
+    .chip{font-size:12px;padding:8px 14px}
+    /* 封面：左标题右开局 */
+    .cover{height:auto;min-height:calc(100vh - 50px);padding:0;flex-direction:row;justify-content:flex-start;align-items:stretch;background:transparent}
+    .cover-l{flex:1.3;padding:60px 64px;display:flex;flex-direction:column;justify-content:center;
+      background:radial-gradient(ellipse 70% 60% at 28% 28%,var(--gold-a2),transparent),var(--bg2);border-right:1px solid var(--line)}
+    .cover-l h1{font-size:64px;letter-spacing:5px}
+    .cover-l p{font-size:15.5px;max-width:540px}
+    .cover-r{flex:1;max-width:470px;padding:60px 56px;display:flex;flex-direction:column;justify-content:center;background:var(--paper2)}
+    .cover-r .mode-sel{margin-bottom:22px}
+    .cover-r .msel{padding:15px;font-size:14px}
+    .cover-r .back-link{text-align:center}
+    /* 游戏中：舞台 + 卷宗 */
+    .desk{display:grid;grid-template-columns:1.3fr 1fr;min-height:calc(100vh - 50px)}
+    body.ply .stage{padding:0}
+    .desk-stage{position:relative;overflow:hidden;padding:48px 60px 44px;display:flex;flex-direction:column;justify-content:center;
+      background:var(--bg2);border-right:1px solid var(--line)}
+    /* 无配图时用剧本封面字做环境水印 */
+    .desk-glyph{position:absolute;right:-40px;bottom:-90px;font-family:var(--font-title);font-size:var(--gf,min(58vh,540px));font-weight:800;color:var(--gold);opacity:.07;line-height:1;pointer-events:none}
+    .cover-l{position:relative;overflow:hidden}
+    .cover-l .cover-face{width:220px;height:293px;--cs:48px;margin:0 0 28px}
+    .cover-l .bd{margin-top:0}
+    /* 水印字号由 JS 按字数写入 --gf */
+    .cover-glyph{position:absolute;right:-20px;bottom:-60px;font-family:var(--font-title);font-size:var(--gf,min(70vh,620px));font-weight:800;color:var(--gold);opacity:.06;line-height:1;pointer-events:none}
+    .cover-glyph.vt,.desk-glyph.vt{writing-mode:vertical-rl;letter-spacing:.04em}
+    /* 线索配图：清楚摆在剧情下方，不做背景 */
+    .desk-clue{position:relative;z-index:1;margin-top:30px;max-width:540px}
+    .desk-clue .ctag{font-size:10.5px;letter-spacing:4px;color:var(--gold);margin-bottom:8px}
+    .desk-clue .cimg{margin-top:0;background:var(--paper1);border-color:var(--paperline);padding:10px}
+    .desk-clue .cimg svg,.desk-clue .cimg img{display:block;max-height:38vh;width:100%;object-fit:contain;margin:0 auto}
+    .desk-clue .cimg.ph{padding:22px 12px}
+    .desk-prog{position:relative;z-index:1;margin-bottom:26px}
+    .desk-prog .prog{width:100%;padding:0 0 18px 48px;justify-content:flex-start}
+    .desk-prog .exit{position:absolute;top:-9px;left:0;right:auto}
+    .desk-prog .pln{flex:1;min-width:10px;width:auto}
+    .desk-prog .prog-label{text-align:left;letter-spacing:4px}
+    .desk-story{position:relative;z-index:1;max-width:660px}
+    .desk-story .eyebrow{font-size:12px;letter-spacing:7px;margin-bottom:14px}
+    .desk-story .ltitle{font-size:48px;letter-spacing:3px;margin-bottom:24px}
+    .desk-story .lbody{font-size:18px;line-height:2.1}
+    .desk-story .lbody p{margin-bottom:18px}
+    .desk-stage.has-clue .desk-story .ltitle{font-size:38px;margin-bottom:16px}
+    .desk-stage.has-clue .desk-story .lbody{font-size:16px}
+    .desk-stage.has-clue .desk-prog{margin-bottom:18px}
+    .desk-panel{padding:44px 48px;display:flex;flex-direction:column;justify-content:center}
+    .desk-panel .letter{flex:0 0 auto}
+    .desk-panel .ltitle{font-size:23px}
+    .desk-panel .lbody{font-size:14.5px}
+    .desk-panel .task .tx{font-size:14px}
+    .desk-panel .vinput{font-size:18px}
+    .desk-cue{text-align:center;font-size:11px;letter-spacing:5px;color:var(--gold-dim);margin:20px 0 4px}
+    .desk-cue::before,.desk-cue::after{content:"—";margin:0 8px}
+    /* 结局 */
+    .ending{min-height:calc(100vh - 50px);align-items:center;padding:60px 24px}
+    .ending>*{max-width:600px;width:100%}
+    .ending h2{font-size:36px}
+  }
+
+  @media(max-width:899px){.scard.locked{display:flex;align-items:center;gap:12px;padding:12px 16px}
+    .scard.locked .scover,.scard.locked .sd2,.scard.locked .sa2,.scard.locked .sm2 span{display:none}
+    .scard.locked .sbody{flex:1}
+    .scard.locked .st2{margin:0;padding:0}
+    .scard.locked .sm2{border:0;padding:0;margin:0}
+    .scard.locked .badge2{position:static}}
+  @media(max-width:820px){.side{max-width:360px;margin:0 auto}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><div class="mk"><span>遇</span></div>奇遇记</div>
+  <div class="tabs">
+    <button id="tabP" class="active" onclick="mode('player')">玩家端</button>
+    <button id="tabC" onclick="mode('creator')">创作者端</button>
+  </div>
+</header>
+
+<div class="stage">
+
+<!-- ================= 玩家端 ================= -->
+<section id="playerMode">
+  <div class="phone-wrap">
+    <div class="phone">
+      <div class="screen" id="screen">
+
+        <!-- 首页：剧本库 -->
+        <div id="scrHome"></div>
+
+        <!-- 封面（按所选剧本动态渲染） -->
+        <div id="scrCover" class="cover" style="display:none"></div>
+
+        <!-- 流程容器 -->
+        <div id="scrFlow" style="display:none"></div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 创作者端 ================= -->
+<section id="creatorMode" style="display:none">
+
+  <!-- 层一：剧本库 -->
+  <div id="crLibrary">
+    <div class="lib-head">
+      <div class="lib-t">剧本库 <span id="libCount"></span></div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <div class="me" id="meBox" style="display:none"><b id="meHandle"></b><button class="btn ghost" onclick="logout()">退出</button></div>
+        <button class="btn ghost sml" id="trashBtn" onclick="openTrash()"></button>
+      </div>
+    </div>
+    <div class="script-grid" id="scriptGrid"></div>
+    <div class="cr-actions">
+      <button class="btn ghost" style="letter-spacing:1px" onclick="newScript(false)">＋ 新建空白剧本</button>
+      <button class="btn" onclick="newScript(true)">✦ AI 生成新剧本</button>
+    </div>
+    <div style="text-align:center;margin-top:14px">
+      <button class="btn ghost sml" style="letter-spacing:1px;opacity:.6" onclick="if(confirm('恢复到初始的 4 个剧本？你新建和修改的内容会清除。'))resetData()">恢复初始数据</button>
+    </div>
+  </div>
+
+  <!-- 层一·五：废纸篓 -->
+  <div id="crTrash" style="display:none">
+    <div class="ed-head">
+      <button class="btn ghost sml" style="letter-spacing:1px" onclick="closeTrash()">← 剧本库</button>
+      <div class="ed-info"><div class="ed-t">废纸篓</div><div class="ed-s" id="trashMeta"></div></div>
+    </div>
+    <div class="script-grid" id="trashGrid"></div>
+    <div class="cr-actions" id="trashActions"></div>
+  </div>
+
+  <!-- 层二：剧本编辑 -->
+  <div id="crEditor" style="display:none">
+    <div class="ed-head">
+      <button class="btn ghost sml" style="letter-spacing:1px" onclick="backLibrary()">← 剧本库</button>
+      <div class="ed-info">
+        <div class="ed-t" id="edTitle"></div>
+        <div class="ed-s" id="edMeta"></div>
+      </div>
+      <div class="ed-set">
+        <label>版式</label><select id="edLayout" onchange="setLayout(this.value)"></select>
+        <label>节奏</label><select id="edPace" onchange="setPace(this.value)"><option value="instant">直接显示</option><option value="type">逐字浮现</option></select>
+      </div>
+      <button class="btn ghost sml" onclick="previewCur()">▶ 预览</button>
+      <button class="btn sml" style="letter-spacing:2px" onclick="publish()">发 布</button>
+    </div>
+    <div class="info-wrap">
+      <div class="info-forms">
+        <div class="series-row info-row">
+          <span class="sr-t">剧本信息</span>
+          <input id="ifCover" maxlength="4" placeholder="封面字 1–4 字" style="max-width:120px;text-align:center;font-weight:700" oninput="setInfo('cover',this.value)">
+          <input id="ifAuthor" placeholder="作者（显示为署名）" oninput="setInfo('author',this.value)">
+          <input id="ifPlace" placeholder="地点，如：大理古城" oninput="setInfo('place',this.value)">
+          <input id="ifTheme" placeholder="题材，决定配色：悬疑/民俗/民国…" oninput="setInfo('theme',this.value)">
+          <select id="ifMins" onchange="setInfo('mins',this.value)"><option value="">时长</option><option value="s">≤30 分</option><option value="m">30–60 分</option><option value="l">1–2 小时</option><option value="xl">半天</option></select>
+        </div>
+        <div class="series-row info-row">
+          <span class="sr-t">一句话简介</span>
+          <input id="ifDesc" placeholder="显示在剧本卡片上，一两句话" oninput="setInfo('desc',this.value)">
+        </div>
+        <div class="series-row">
+          <span class="sr-t">剧本名与卷目</span>
+          <input id="srName" placeholder="剧本名，如：神格分裂（必填）" style="flex:1.4" oninput="setSeries('name',this.value)">
+          <input id="srVol" placeholder="本卷名（选填），如：卷一 · 神明也会精神分裂？" oninput="setSeries('vol',this.value)">
+          <input id="srNext" placeholder="待续卷，用、分隔" oninput="setSeries('next',this.value)">
+        </div>
+      </div>
+      <div class="info-pv">
+        <div class="pv-t">玩家端卡片预览<small>改什么，这里立刻变</small></div>
+        <div id="coverPreview"></div>
+      </div>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="cr-actions">
+      <button class="btn ghost" style="letter-spacing:1px" onclick="addCard()">＋ 添加一章</button>
+    </div>
+  </div>
+
+</section>
+</div>
+
+<div class="flash" id="flash">
+  <div class="fc">
+    <div class="ic">✦</div>    <h3>验证通过</h3>
+    <p id="flashDesc"></p>
+    <button class="btn sml" style="margin:18px auto 0;display:block" onclick="closeFlash()">进入下一章</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- 登录门：玩家必须用 Semi 登录才能玩；创作者端用内部超级密码 -->
+<div class="gate" id="gate">
+  <div class="g-logo"><span>遇</span></div>
+  <h2>奇遇记</h2>
+  <p class="g-sub" id="gateSub">线 上 读 剧 情 · 线 下 走 一 遭</p>
+  <div class="g-err" id="gateErr"></div>
+  <a class="btn" id="gateBtn" href="/auth/semi/start">使用 Semi 登录</a>
+  <div class="g-pw" id="gatePw" style="display:none">
+    <input type="password" id="gatePwInput" placeholder="内部密码" autocomplete="current-password" maxlength="40" onkeydown="if(event.key==='Enter')creatorLogin()">
+    <button class="btn ghost" type="button" onclick="creatorLogin()">进入创作者端</button>
+  </div>
+  <p class="g-note" id="gateNote">登录后你的进度会保存在账号里，换手机也能接着玩。</p>
+</div>
+
+<script>
+/* 构建开关：both（合一）| player（只玩家端）| creator（只创作者端，含预览手机） */
+const APP_MODE='player';
+/* ================= 大理方案原稿线描配图（8 页） ================= */
+const DALI_ART={"1":"<svg viewBox=\"0 0 640 420\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"城楼垛口与牌子\">\n    <g transform=\"translate(320,210) scale(1.2) translate(-320,-210)\">\n      <g stroke=\"#2b2521\" stroke-width=\"2.2\" fill=\"none\" stroke-linejoin=\"round\">\n        <rect x=\"239\" y=\"62\" width=\"36\" height=\"36\" rx=\"3\"/>\n        <rect x=\"281\" y=\"62\" width=\"36\" height=\"36\" rx=\"3\"/>\n        <rect x=\"323\" y=\"62\" width=\"36\" height=\"36\" rx=\"3\"/>\n        <rect x=\"365\" y=\"62\" width=\"36\" height=\"36\" rx=\"3\"/>\n      </g>\n      <g stroke=\"#2b2521\" stroke-width=\"1.9\" fill=\"none\" stroke-linecap=\"round\">\n        <path d=\"M252.5 77 Q252.5 70 257 70 Q261.5 70 261.5 77 Q261.5 81 257 83 L257 85\"/>\n        <circle cx=\"257\" cy=\"88.5\" r=\"1.6\" fill=\"#2b2521\" stroke=\"none\"/>\n        <path d=\"M294.5 77 Q294.5 70 299 70 Q303.5 70 303.5 77 Q303.5 81 299 83 L299 85\"/>\n        <circle cx=\"299\" cy=\"88.5\" r=\"1.6\" fill=\"#2b2521\" stroke=\"none\"/>\n        <path d=\"M336.5 77 Q336.5 70 341 70 Q345.5 70 345.5 77 Q345.5 81 341 83 L341 85\"/>\n        <circle cx=\"341\" cy=\"88.5\" r=\"1.6\" fill=\"#2b2521\" stroke=\"none\"/>\n        <path d=\"M378.5 77 Q378.5 70 383 70 Q387.5 70 387.5 77 Q387.5 81 383 83 L383 85\"/>\n        <circle cx=\"383\" cy=\"88.5\" r=\"1.6\" fill=\"#2b2521\" stroke=\"none\"/>\n      </g>\n      <path d=\"M188 174 L188 212 L232 212 L232 174 L276 174 L276 212 L320 212 L320 174 L364 174 L364 212 L408 212 L408 174 L452 174 L452 212\" fill=\"none\" stroke=\"#2b2521\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n      <rect x=\"253\" y=\"277\" width=\"134\" height=\"78\" rx=\"3\" fill=\"none\" stroke=\"#2b2521\" stroke-width=\"2.6\" stroke-linejoin=\"round\"/>\n      <g stroke=\"#2b2521\" stroke-width=\"2.3\" fill=\"none\" stroke-linecap=\"round\">\n        <path d=\"M308 309 Q308 296 320 296 Q332 296 332 309 Q332 320 320 324 L320 329\"/>\n        <circle cx=\"320\" cy=\"337\" r=\"2.8\" fill=\"#2b2521\" stroke=\"none\"/>\n      </g>\n    </g>\n  </svg>","2":"<svg viewBox=\"0 0 640 420\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"门洞左侧的石碑，碑上第 3 排第 4、5、6 个字\" style=\"overflow:visible\">\n    <defs><marker id=\"a2\" markerWidth=\"11\" markerHeight=\"11\" refX=\"8\" refY=\"3.5\" orient=\"auto\"><path d=\"M0 0 L9 3.5 L0 7 Z\" fill=\"#b3432c\"/></marker></defs>\n    <text x=\"52\" y=\"34\" font-size=\"15\" fill=\"#b3432c\" letter-spacing=\"1\">第 3 排 · 第 4、5、6 字</text>\n    <g stroke=\"#2b2521\" stroke-width=\"2.5\" fill=\"#fbf8f2\" stroke-linejoin=\"round\">\n      <rect x=\"52\" y=\"56\" width=\"258\" height=\"336\" rx=\"2\"/>\n      <rect x=\"140\" y=\"70\" width=\"82\" height=\"20\" rx=\"1\" fill=\"none\"/>\n    </g>\n    <line x1=\"52\" y1=\"104\" x2=\"310\" y2=\"104\" stroke=\"#2b2521\" stroke-width=\"2.2\"/>\n    <g stroke=\"#2b2521\" stroke-width=\"4\" stroke-linecap=\"round\" opacity=\"0.3\" stroke-dasharray=\"13 7\">\n      <line x1=\"74\" y1=\"152\" x2=\"292\" y2=\"152\"/>\n      <line x1=\"74\" y1=\"202\" x2=\"292\" y2=\"202\"/>\n      <line x1=\"74\" y1=\"304\" x2=\"292\" y2=\"304\"/>\n      <line x1=\"74\" y1=\"352\" x2=\"238\" y2=\"352\"/>\n    </g>\n    <g fill=\"none\" stroke=\"#2b2521\" stroke-width=\"1.6\" opacity=\"0.34\">\n      <rect x=\"72\" y=\"234\" width=\"28\" height=\"34\" rx=\"2\"/>\n      <rect x=\"110\" y=\"234\" width=\"28\" height=\"34\" rx=\"2\"/>\n      <rect x=\"148\" y=\"234\" width=\"28\" height=\"34\" rx=\"2\"/>\n    </g>\n    <rect x=\"180\" y=\"225\" width=\"116\" height=\"52\" rx=\"4\" fill=\"rgba(179,67,44,.09)\" stroke=\"#b3432c\" stroke-width=\"1.6\" stroke-dasharray=\"5 4\"/>\n    <g fill=\"none\" stroke=\"#b3432c\" stroke-width=\"1.9\">\n      <rect x=\"186\" y=\"234\" width=\"28\" height=\"34\" rx=\"2\"/>\n      <rect x=\"224\" y=\"234\" width=\"28\" height=\"34\" rx=\"2\"/>\n      <rect x=\"262\" y=\"234\" width=\"28\" height=\"34\" rx=\"2\"/>\n    </g>\n    <path d=\"M372 392 L372 286 A 108 108 0 0 1 588 286 L588 392\" fill=\"none\" stroke=\"#2b2521\" stroke-width=\"2.6\" stroke-linejoin=\"round\"/>\n    <line x1=\"0\" y1=\"392\" x2=\"640\" y2=\"392\" stroke=\"#2b2521\" stroke-width=\"1.4\" opacity=\"0.24\"/>\n    <path d=\"M368 302 C 348 302 334 278 320 260\" fill=\"none\" stroke=\"#b3432c\" stroke-width=\"2.2\" marker-end=\"url(#a2)\"/>\n  </svg>","3":"<svg viewBox=\"0 0 640 420\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"沿途五种食物示意\">\n    <path d=\"M-40 306 Q 54 292 148 306 T 340 306 T 532 306 T 724 306\" fill=\"none\" stroke=\"#2b2521\" stroke-width=\"1.2\" opacity=\"0.15\" stroke-dasharray=\"6 7\"/>\n    <g stroke=\"#2b2521\" stroke-width=\"1.7\" fill=\"#fbf8f2\" stroke-linejoin=\"round\">\n      <line x1=\"80\" y1=\"142\" x2=\"80\" y2=\"242\" fill=\"none\"/>\n      <rect x=\"64\" y=\"150\" width=\"32\" height=\"21\" rx=\"6\"/><rect x=\"64\" y=\"178\" width=\"32\" height=\"21\" rx=\"6\"/>\n      <rect x=\"64\" y=\"206\" width=\"32\" height=\"21\" rx=\"6\"/>\n      <path d=\"M182 236 L198 160 Q 200 153 204 160 L220 236 Z\"/>\n      <circle cx=\"320\" cy=\"196\" r=\"37\"/><circle cx=\"320\" cy=\"196\" r=\"24\" fill=\"none\" opacity=\"0.42\"/>\n      <path d=\"M406 188 L474 188 Q 468 230 440 232 Q 412 230 406 188 Z\"/>\n      <path d=\"M540 160 L582 160 L574 234 L548 234 Z\"/>\n    </g>\n    <g stroke=\"#2b2521\" stroke-width=\"1.3\" fill=\"none\" opacity=\"0.36\">\n      <path d=\"M188 202 L212 202 M185 220 L215 220\"/>\n      <path d=\"M420 174 Q 426 162 420 150\"/><path d=\"M440 174 Q 446 162 440 150\"/><path d=\"M460 174 Q 466 162 460 150\"/>\n    </g>\n    <circle cx=\"320\" cy=\"196\" r=\"4.5\" fill=\"#b3432c\" opacity=\"0.85\"/>\n    <g fill=\"#b3432c\" opacity=\"0.75\">\n      <circle cx=\"320\" cy=\"170\" r=\"2.6\"/><circle cx=\"345\" cy=\"188\" r=\"2.6\"/><circle cx=\"334\" cy=\"216\" r=\"2.6\"/>\n      <circle cx=\"306\" cy=\"216\" r=\"2.6\"/><circle cx=\"295\" cy=\"188\" r=\"2.6\"/>\n    </g>\n    <line x1=\"568\" y1=\"138\" x2=\"576\" y2=\"176\" stroke=\"#b3432c\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <g fill=\"#fbf8f2\" stroke=\"#2b2521\" stroke-width=\"1.3\">\n      <circle cx=\"80\" cy=\"278\" r=\"12\"/><circle cx=\"200\" cy=\"278\" r=\"12\"/><circle cx=\"320\" cy=\"278\" r=\"12\"/>\n      <circle cx=\"440\" cy=\"278\" r=\"12\"/><circle cx=\"560\" cy=\"278\" r=\"12\"/>\n    </g>\n    <g fill=\"#2b2521\" opacity=\"0.55\" font-size=\"12\" text-anchor=\"middle\">\n      <text x=\"80\" y=\"282\">1</text><text x=\"200\" y=\"282\">2</text><text x=\"320\" y=\"282\">3</text>\n      <text x=\"440\" y=\"282\">4</text><text x=\"560\" y=\"282\">5</text>\n    </g>\n  </svg>","4":"<svg viewBox=\"0 0 640 420\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"路线指引：南诏文化城直走，左拐小巷，右转到床单厂\">\n    <defs><marker id=\"a4\" markerWidth=\"11\" markerHeight=\"11\" refX=\"8\" refY=\"3.5\" orient=\"auto\"><path d=\"M0 0 L9 3.5 L0 7 Z\" fill=\"#b3432c\"/></marker></defs>\n    <g fill=\"#fbf8f2\" stroke=\"#2b2521\" stroke-width=\"1.2\" opacity=\"0.5\">\n      <rect x=\"62\" y=\"62\" width=\"96\" height=\"66\" rx=\"2\"/><rect x=\"188\" y=\"54\" width=\"72\" height=\"52\" rx=\"2\"/>\n      <rect x=\"372\" y=\"62\" width=\"104\" height=\"60\" rx=\"2\"/><rect x=\"120\" y=\"232\" width=\"88\" height=\"58\" rx=\"2\"/>\n      <rect x=\"498\" y=\"238\" width=\"86\" height=\"66\" rx=\"2\"/><rect x=\"380\" y=\"230\" width=\"80\" height=\"52\" rx=\"2\"/>\n    </g>\n    <g stroke=\"#e9dec9\" stroke-width=\"30\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\">\n      <path d=\"M56 320 L588 320\"/><path d=\"M290 320 L290 176\"/><path d=\"M290 176 L572 176\"/>\n    </g>\n    <g stroke=\"#dccfb6\" stroke-width=\"1.4\" fill=\"none\" opacity=\"0.9\">\n      <path d=\"M56 306 L588 306\"/><path d=\"M276 320 L276 176\"/><path d=\"M290 162 L572 162\"/>\n    </g>\n    <path d=\"M70 320 L286 320\" fill=\"none\" stroke=\"#b3432c\" stroke-width=\"2.4\" stroke-dasharray=\"9 7\" marker-end=\"url(#a4)\"/>\n    <path d=\"M290 306 L290 190\" fill=\"none\" stroke=\"#b3432c\" stroke-width=\"2.4\" stroke-dasharray=\"9 7\" marker-end=\"url(#a4)\"/>\n    <path d=\"M304 176 L494 176\" fill=\"none\" stroke=\"#b3432c\" stroke-width=\"2.4\" stroke-dasharray=\"9 7\" marker-end=\"url(#a4)\"/>\n    <circle cx=\"70\" cy=\"320\" r=\"8\" fill=\"#b3432c\"/>\n    <rect x=\"494\" y=\"162\" width=\"28\" height=\"28\" rx=\"3\" fill=\"#fbf8f2\" stroke=\"#b3432c\" stroke-width=\"2.2\"/>\n    <g font-size=\"15\" fill=\"#2b2521\" opacity=\"0.78\">\n      <text x=\"66\" y=\"360\">南诏文化城</text>\n      <text x=\"176\" y=\"298\">直走</text>\n      <text x=\"272\" y=\"252\" text-anchor=\"end\">左侧小巷</text>\n      <text x=\"342\" y=\"160\">右转</text>\n      <text x=\"508\" y=\"218\">床单厂</text>\n    </g>\n  </svg>","6":"<svg viewBox=\"0 0 640 420\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"五华楼方向指引\">\n    <defs><marker id=\"a6\" markerWidth=\"11\" markerHeight=\"11\" refX=\"8\" refY=\"3.5\" orient=\"auto\"><path d=\"M0 0 L9 3.5 L0 7 Z\" fill=\"#b3432c\"/></marker>\n    <pattern id=\"h6\" width=\"7\" height=\"7\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(45)\"><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"7\" stroke=\"#2b2521\" stroke-width=\"1\" opacity=\"0.22\"/></pattern></defs>\n    <g stroke=\"#2b2521\" stroke-width=\"1\" opacity=\"0.1\">\n      <path d=\"M40 292 L604 292 M40 214 L604 214 M40 136 L604 136 M168 60 L168 372 M356 60 L356 372 M516 60 L516 372\"/>\n    </g>\n    <circle cx=\"72\" cy=\"330\" r=\"8\" fill=\"#b3432c\"/>\n    <text x=\"72\" y=\"366\" font-size=\"15\" fill=\"#2b2521\" opacity=\"0.78\">床单厂</text>\n    <path d=\"M86 328 C 210 328 262 302 306 256 C 352 208 402 178 462 168\" fill=\"none\" stroke=\"#b3432c\" stroke-width=\"2.3\" stroke-dasharray=\"9 7\" marker-end=\"url(#a6)\"/>\n    <g fill=\"url(#h6)\" stroke=\"#2b2521\" stroke-width=\"1.8\" stroke-linejoin=\"round\">\n      <path d=\"M496 214 L496 172 L482 172 L500 150 L558 150 L576 172 L562 172 L562 214\"/>\n      <path d=\"M510 150 L510 116 L498 116 L514 96 L546 96 L562 116 L550 116 L550 150\"/>\n      <rect x=\"496\" y=\"214\" width=\"66\" height=\"30\"/>\n    </g>\n    <text x=\"529\" y=\"272\" font-size=\"15\" fill=\"#2b2521\" opacity=\"0.78\" text-anchor=\"middle\">五华楼</text>\n    <line x1=\"529\" y1=\"96\" x2=\"529\" y2=\"74\" stroke=\"#2b2521\" stroke-width=\"1.6\"/>\n  </svg>","9":"<svg viewBox=\"0 0 640 420\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"人民路老照片\">\n    <defs>\n      <clipPath id=\"c9\"><rect x=\"48\" y=\"42\" width=\"544\" height=\"300\"/></clipPath>\n      <radialGradient id=\"v9\" cx=\"50%\" cy=\"46%\" r=\"74%\">\n        <stop offset=\"50%\" stop-color=\"#6b5426\" stop-opacity=\"0\"/><stop offset=\"100%\" stop-color=\"#5a4425\" stop-opacity=\"0.3\"/>\n      </radialGradient>\n    </defs>\n    <rect x=\"26\" y=\"20\" width=\"588\" height=\"380\" rx=\"2\" fill=\"#fffdf8\" stroke=\"#2b2521\" stroke-width=\"1.4\"/>\n    <g clip-path=\"url(#c9)\">\n      <rect x=\"48\" y=\"42\" width=\"544\" height=\"300\" fill=\"#eaddc2\"/>\n      <g transform=\"translate(48,42) scale(1.19) translate(-92,-60)\" stroke=\"#6b5941\" fill=\"none\" stroke-width=\"1.5\" opacity=\"0.9\" stroke-linejoin=\"round\">\n        <line x1=\"92\" y1=\"284\" x2=\"548\" y2=\"284\"/>\n        <path d=\"M92 284 L92 238 L152 238 L152 214 L212 214 L212 248 L270 248 L270 222 L332 222 L332 284\"/>\n        <path d=\"M332 284 L332 244 L400 244 L400 266 L470 266 L470 232 L548 232 L548 284\"/>\n        <line x1=\"152\" y1=\"214\" x2=\"152\" y2=\"176\"/><path d=\"M152 176 L190 190 L152 204\"/>\n        <line x1=\"400\" y1=\"244\" x2=\"400\" y2=\"204\"/><path d=\"M400 204 L434 216 L400 228\"/>\n        <line x1=\"498\" y1=\"284\" x2=\"498\" y2=\"168\"/><line x1=\"484\" y1=\"184\" x2=\"512\" y2=\"184\"/><line x1=\"488\" y1=\"198\" x2=\"508\" y2=\"198\"/>\n        <path d=\"M152 176 Q 330 198 498 168\" stroke-width=\"1\" opacity=\"0.34\"/>\n        <rect x=\"168\" y=\"222\" width=\"12\" height=\"14\" opacity=\"0.5\"/>\n        <rect x=\"288\" y=\"238\" width=\"14\" height=\"16\" opacity=\"0.5\"/>\n        <rect x=\"486\" y=\"244\" width=\"16\" height=\"20\" opacity=\"0.5\"/>\n        <g fill=\"#6b5941\" stroke=\"none\">\n          <circle cx=\"248\" cy=\"262\" r=\"5.5\"/><rect x=\"242.5\" y=\"268\" width=\"11\" height=\"18\" rx=\"5\"/>\n          <circle cx=\"276\" cy=\"265\" r=\"5\"/><rect x=\"271\" y=\"270\" width=\"10\" height=\"16\" rx=\"4.5\"/>\n        </g>\n      </g>\n      <rect x=\"48\" y=\"42\" width=\"544\" height=\"300\" fill=\"#b08a4e\" opacity=\"0.12\"/>\n      <rect x=\"48\" y=\"42\" width=\"544\" height=\"300\" fill=\"url(#v9)\"/>\n      <path d=\"M120 42 L92 342 M470 42 L446 342\" stroke=\"#fffdf8\" stroke-width=\"1\" opacity=\"0.18\"/>\n    </g>\n    <text x=\"320\" y=\"382\" font-size=\"15\" fill=\"#8d7a5e\" text-anchor=\"middle\" letter-spacing=\"3\">人民路 · 旧影</text>\n  </svg>","10":"<svg viewBox=\"0 0 640 420\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"人民路拐弯处的小路位置图\">\n    <defs><marker id=\"a10\" markerWidth=\"11\" markerHeight=\"11\" refX=\"8\" refY=\"3.5\" orient=\"auto\"><path d=\"M0 0 L9 3.5 L0 7 Z\" fill=\"#b3432c\"/></marker></defs>\n    <path d=\"M14 344 C 200 352 420 338 626 322\" stroke=\"#e9dec9\" stroke-width=\"42\" fill=\"none\"/>\n    <path d=\"M14 322 C 200 330 420 316 626 300\" stroke=\"#2b2521\" stroke-width=\"1\" fill=\"none\" opacity=\"0.14\"/>\n    <path d=\"M14 366 C 200 374 420 360 626 344\" stroke=\"#2b2521\" stroke-width=\"1\" fill=\"none\" opacity=\"0.14\"/>\n    <text x=\"120\" y=\"396\" font-size=\"15\" fill=\"#2b2521\" opacity=\"0.6\">人民路</text>\n    <path d=\"M330 338 C 336 282 358 220 400 170 L 410 156\" stroke=\"#f6efe1\" stroke-width=\"30\" fill=\"none\" stroke-linecap=\"round\"/>\n    <path d=\"M314 340 C 322 280 344 216 388 164\" stroke=\"#2b2521\" stroke-width=\"1.1\" fill=\"none\" opacity=\"0.18\"/>\n    <path d=\"M346 334 C 354 284 374 226 418 176\" stroke=\"#2b2521\" stroke-width=\"1.1\" fill=\"none\" opacity=\"0.18\"/>\n    <path d=\"M332 336 C 340 282 360 222 404 170\" stroke=\"#b3432c\" stroke-width=\"2\" stroke-dasharray=\"8 8\" fill=\"none\" marker-end=\"url(#a10)\"/>\n    <g stroke=\"#2b2521\" stroke-width=\"1.7\" fill=\"#fbf8f2\" stroke-linejoin=\"round\">\n      <path d=\"M424 152 L424 100 Q 440 78 456 100 L456 152 Z\"/>\n      <path d=\"M458 152 L458 112 Q 472 94 486 112 L486 152 Z\"/>\n      <line x1=\"440\" y1=\"78\" x2=\"440\" y2=\"52\" fill=\"none\"/>\n      <line x1=\"431\" y1=\"62\" x2=\"449\" y2=\"62\" fill=\"none\"/>\n    </g>\n    <g font-size=\"15\" fill=\"#2b2521\" opacity=\"0.75\">\n      <text x=\"330\" y=\"298\" text-anchor=\"end\">拐弯处</text>\n      <text x=\"416\" y=\"216\">小路</text>\n      <text x=\"500\" y=\"126\">天主教堂</text>\n    </g>\n  </svg>","11":"<svg viewBox=\"0 0 640 420\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"天主教堂收尾画面\">\n    <line x1=\"-420\" y1=\"362\" x2=\"1060\" y2=\"362\" stroke=\"#2b2521\" stroke-width=\"1.4\" opacity=\"0.24\"/>\n    <g stroke=\"#2b2521\" stroke-width=\"1.9\" fill=\"#fbf8f2\" stroke-linejoin=\"round\">\n      <path d=\"M186 258 L186 362 L236 362 L236 258 Z\"/>\n      <path d=\"M404 258 L404 362 L454 362 L454 258 Z\"/>\n      <rect x=\"236\" y=\"212\" width=\"168\" height=\"150\"/>\n      <path d=\"M232 212 L320 152 L408 212 Z\" fill=\"#f0e6d4\"/>\n    </g>\n    <g stroke=\"#2b2521\" stroke-width=\"1.9\" fill=\"none\" stroke-linecap=\"round\">\n      <path d=\"M226 212 L414 212\"/>\n      <path d=\"M226 212 Q 214 206 204 194\"/>\n      <path d=\"M414 212 Q 426 206 436 194\"/>\n      <path d=\"M180 258 L236 258\"/>\n      <path d=\"M180 258 Q 170 252 164 242\"/>\n      <path d=\"M404 258 L460 258\"/>\n      <path d=\"M460 258 Q 470 252 476 242\"/>\n    </g>\n    <path d=\"M300 362 L300 328 A20 20 0 0 1 340 328 L340 362 Z\" fill=\"#2b2521\" opacity=\"0.72\"/>\n    <g stroke=\"#2b2521\" stroke-width=\"1.5\" fill=\"none\" opacity=\"0.42\">\n      <rect x=\"262\" y=\"246\" width=\"22\" height=\"28\"/>\n      <rect x=\"356\" y=\"246\" width=\"22\" height=\"28\"/>\n    </g>\n    <g stroke=\"#2b2521\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\">\n      <line x1=\"320\" y1=\"156\" x2=\"320\" y2=\"94\"/>\n      <line x1=\"303\" y1=\"112\" x2=\"337\" y2=\"112\"/>\n    </g>\n  </svg>"};
+/* ================= 神位未定 · 线描配图（7 张） ================= */
+const SHENWEI_ART={
+"drum": "<svg viewBox=\"0 0 640 420\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"战鼓与声波\">\n    <g transform=\"translate(320,210) scale(1.2) translate(-320,-210)\">\n      <g stroke=\"#2b2521\" stroke-width=\"2.2\" fill=\"none\" stroke-linejoin=\"round\" stroke-linecap=\"round\">\n        <ellipse cx=\"320\" cy=\"188\" rx=\"80\" ry=\"24\"/>\n        <path d=\"M240 188 L250 300 M400 188 L390 300\"/>\n        <path d=\"M250 300 Q320 322 390 300\"/>\n        <path d=\"M250 300 L238 362 M390 300 L402 362 M244 340 H396\"/>\n        <line x1=\"268\" y1=\"118\" x2=\"300\" y2=\"166\"/>\n        <line x1=\"372\" y1=\"118\" x2=\"340\" y2=\"166\"/>\n      </g>\n      <g fill=\"#2b2521\">\n        <circle cx=\"264\" cy=\"114\" r=\"5\"/><circle cx=\"376\" cy=\"114\" r=\"5\"/>\n        <circle cx=\"252\" cy=\"214\" r=\"3\"/><circle cx=\"388\" cy=\"214\" r=\"3\"/><circle cx=\"256\" cy=\"262\" r=\"3\"/><circle cx=\"384\" cy=\"262\" r=\"3\"/>\n      </g>\n      <g stroke=\"#2b2521\" stroke-width=\"1.9\" fill=\"none\" stroke-linecap=\"round\">\n        <path d=\"M200 150 Q186 172 200 194 M180 134 Q158 172 180 210\"/>\n        <path d=\"M440 150 Q454 172 440 194 M460 134 Q482 172 460 210\"/>\n        <path d=\"M300 60 Q320 52 340 60\"/>\n      </g>\n    </g>\n  </svg>",
+"gate": "<svg viewBox=\"0 0 640 420\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"神都门楼与门上六位神将\">\n    <g transform=\"translate(320,210) scale(1.2) translate(-320,-210)\">\n      <g stroke=\"#2b2521\" stroke-width=\"2.2\" fill=\"none\" stroke-linejoin=\"round\" stroke-linecap=\"round\">\n        <path d=\"M170 116 Q320 68 470 116\"/>\n        <path d=\"M186 134 Q320 90 454 134\"/>\n        <rect x=\"268\" y=\"146\" width=\"104\" height=\"36\" rx=\"3\"/>\n        <rect x=\"196\" y=\"194\" width=\"248\" height=\"168\"/>\n        <line x1=\"320\" y1=\"194\" x2=\"320\" y2=\"362\"/>\n        <path d=\"M172 362 H468 M152 380 H488 M132 398 H508\"/>\n      </g>\n      <g stroke=\"#2b2521\" stroke-width=\"1.9\" fill=\"none\" stroke-linecap=\"round\">\n        <path d=\"M226 98 L222 134 M262 90 L260 126 M298 86 L297 120 M342 86 L343 120 M378 90 L380 126 M414 98 L418 134\"/>\n      </g>\n      <text x=\"320\" y=\"171\" font-family=\"Songti SC,STSong,serif\" font-size=\"24\" text-anchor=\"middle\" fill=\"#2b2521\">神都</text>\n      <g stroke=\"#2b2521\" stroke-width=\"1.9\" fill=\"none\" stroke-linejoin=\"round\" stroke-linecap=\"round\">\n        <circle cx=\"238\" cy=\"226\" r=\"9\"/><circle cx=\"276\" cy=\"226\" r=\"9\"/><circle cx=\"308\" cy=\"226\" r=\"9\"/>\n        <circle cx=\"332\" cy=\"226\" r=\"9\"/><circle cx=\"364\" cy=\"226\" r=\"9\"/><circle cx=\"402\" cy=\"226\" r=\"9\"/>\n        <path d=\"M238 236 L224 240 L222 312 L254 312 L252 240 Z\"/><path d=\"M276 236 L262 240 L260 312 L292 312 L290 240 Z\"/><path d=\"M308 236 L298 240 L298 312 L318 312 L318 240 Z\"/>\n        <path d=\"M332 236 L342 240 L342 312 L322 312 L322 240 Z\"/><path d=\"M364 236 L350 240 L348 312 L380 312 L378 240 Z\"/><path d=\"M402 236 L388 240 L386 312 L418 312 L416 240 Z\"/>\n        <path d=\"M222 312 H254 M260 312 H292 M298 312 H318 M322 312 H342 M348 312 H380 M386 312 H418\"/>\n        <path d=\"M224 262 L252 262 M262 262 L290 262 M350 262 L378 262 M388 262 L416 262\"/>\n      </g>\n    </g>\n  </svg>",
+"lion": "<svg viewBox=\"0 0 640 420\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"石缝里的小石狮与狮头门环\">\n    <g transform=\"translate(320,210) scale(1.2) translate(-320,-210)\">\n      <g stroke=\"#2b2521\" stroke-width=\"2.2\" fill=\"none\" stroke-linejoin=\"round\" stroke-linecap=\"round\">\n        <path d=\"M40 326 H300 M30 348 H312 M20 370 H324\"/>\n        <circle cx=\"170\" cy=\"250\" r=\"36\"/>\n        <path d=\"M138 282 Q112 304 122 330 H222 Q238 302 208 280\"/>\n        <path d=\"M160 302 L156 330 M192 302 L196 330\"/>\n        <path d=\"M214 294 Q250 300 236 330\"/>\n        <rect x=\"352\" y=\"140\" width=\"216\" height=\"230\"/>\n        <path d=\"M422 140 V370 M498 140 V370\"/>\n      </g>\n      <g stroke=\"#2b2521\" stroke-width=\"1.9\" fill=\"none\" stroke-linejoin=\"round\" stroke-linecap=\"round\">\n        <circle cx=\"138\" cy=\"222\" r=\"7\"/><circle cx=\"150\" cy=\"206\" r=\"7\"/><circle cx=\"170\" cy=\"200\" r=\"7\"/><circle cx=\"190\" cy=\"206\" r=\"7\"/><circle cx=\"202\" cy=\"222\" r=\"7\"/>\n        <path d=\"M146 238 L158 246 M194 238 L182 246\"/>\n        <path d=\"M156 262 Q170 272 184 262 M170 256 L170 262\"/>\n        <circle cx=\"440\" cy=\"226\" r=\"28\"/>\n        <path d=\"M418 208 L412 196 L426 200 M462 208 L468 196 L454 200\"/>\n        <circle cx=\"432\" cy=\"224\" r=\"3\" fill=\"#2b2521\"/><circle cx=\"448\" cy=\"224\" r=\"3\" fill=\"#2b2521\"/>\n        <circle cx=\"440\" cy=\"284\" r=\"30\"/>\n      </g>\n    </g>\n  </svg>",
+"du": "<svg viewBox=\"0 0 640 420\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"刻着都字的碑\">\n    <g transform=\"translate(320,210) scale(1.2) translate(-320,-210)\">\n      <g stroke=\"#2b2521\" stroke-width=\"2.2\" fill=\"none\" stroke-linejoin=\"round\" stroke-linecap=\"round\">\n        <path d=\"M228 118 Q320 64 412 118 V344 H228 Z\"/>\n        <rect x=\"196\" y=\"344\" width=\"248\" height=\"28\" rx=\"4\"/>\n        <rect x=\"176\" y=\"372\" width=\"288\" height=\"22\" rx=\"3\"/>\n      </g>\n      <text x=\"320\" y=\"238\" font-family=\"Songti SC,STSong,serif\" font-size=\"128\" text-anchor=\"middle\" fill=\"#2b2521\">都</text>\n      <g stroke=\"#2b2521\" stroke-width=\"1.9\" fill=\"none\" stroke-linecap=\"round\">\n        <path d=\"M258 280 H382 M258 300 H382 M258 320 H336\"/>\n        <path d=\"M248 100 V330 M392 100 V330\" stroke-dasharray=\"2 8\"/>\n      </g>\n    </g>\n  </svg>",
+"numbers": "<svg viewBox=\"0 0 640 420\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"写着五百与七十二的碑文\">\n    <g transform=\"translate(320,210) scale(1.2) translate(-320,-210)\">\n      <g stroke=\"#2b2521\" stroke-width=\"2.2\" fill=\"none\" stroke-linejoin=\"round\" stroke-linecap=\"round\">\n        <path d=\"M238 100 Q320 58 402 100 V346 H238 Z\"/>\n        <rect x=\"204\" y=\"346\" width=\"232\" height=\"26\" rx=\"4\"/>\n      </g>\n      <g stroke=\"#2b2521\" stroke-width=\"1.9\" fill=\"none\" stroke-linecap=\"round\">\n        <path d=\"M262 112 H378 M262 128 H378\"/>\n        <path d=\"M262 176 H378 M262 192 H378\"/>\n        <path d=\"M262 256 H378 M262 272 H378 M262 288 H378 M262 304 H340\"/>\n      </g>\n      <text x=\"320\" y=\"154\" font-family=\"Songti SC,STSong,serif\" font-size=\"24\" text-anchor=\"middle\" fill=\"#2b2521\">五百</text>\n      <text x=\"320\" y=\"234\" font-family=\"Songti SC,STSong,serif\" font-size=\"24\" text-anchor=\"middle\" fill=\"#2b2521\">七十二</text>\n      <g stroke=\"#2b2521\" stroke-width=\"1.9\" fill=\"none\" stroke-linecap=\"round\">\n        <ellipse cx=\"320\" cy=\"146\" rx=\"44\" ry=\"18\"/>\n        <ellipse cx=\"320\" cy=\"226\" rx=\"52\" ry=\"18\"/>\n      </g>\n    </g>\n  </svg>",
+"warden": "<svg viewBox=\"0 0 640 420\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"黑无常与身后的旧碑\">\n    <g transform=\"translate(320,210) scale(1.2) translate(-320,-210)\">\n      <g stroke=\"#2b2521\" stroke-width=\"2.2\" fill=\"none\" stroke-linejoin=\"round\" stroke-linecap=\"round\">\n        <path d=\"M384 112 Q432 80 480 112 V352 H384 Z\"/>\n        <path d=\"M150 354 H500\"/>\n      </g>\n      <g stroke=\"#2b2521\" stroke-width=\"1.9\" fill=\"none\" stroke-linecap=\"round\">\n        <path d=\"M404 140 H460 M404 162 H460 M404 184 H460 M404 206 H460 M404 228 H460 M404 250 H460 M404 272 H446\"/>\n      </g>\n      <g stroke=\"#2b2521\" stroke-width=\"2.2\" fill=\"none\" stroke-linejoin=\"round\" stroke-linecap=\"round\">\n        <path d=\"M246 62 H294 L290 134 H250 Z\"/>\n        <circle cx=\"270\" cy=\"156\" r=\"22\"/>\n        <path d=\"M236 178 Q270 170 304 178 L326 354 H214 Z\"/>\n        <path d=\"M236 186 Q206 226 216 258 M304 186 Q334 226 324 258\"/>\n        <path d=\"M224 272 H316\"/>\n        <path d=\"M276 176 Q288 212 274 240 Q262 212 266 180\"/>\n      </g>\n      <g stroke=\"#2b2521\" stroke-width=\"1.9\" fill=\"none\" stroke-linecap=\"round\">\n        <path d=\"M256 84 H288 M256 100 H288 M256 116 H288\"/>\n        <path d=\"M258 156 Q262 160 266 156 M274 156 Q278 160 282 156\"/>\n        <path d=\"M240 300 L232 354 M300 300 L308 354\"/>\n      </g>\n    </g>\n  </svg>",
+"hall": "<svg viewBox=\"0 0 640 420\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"神都正殿与神思普被匾额\">\n    <g transform=\"translate(320,210) scale(1.2) translate(-320,-210)\">\n      <g stroke=\"#2b2521\" stroke-width=\"2.2\" fill=\"none\" stroke-linejoin=\"round\" stroke-linecap=\"round\">\n        <rect x=\"112\" y=\"78\" width=\"22\" height=\"292\"/><rect x=\"506\" y=\"78\" width=\"22\" height=\"292\"/>\n        <path d=\"M112 78 H528 M112 96 H528\"/>\n        <rect x=\"266\" y=\"300\" width=\"108\" height=\"70\"/>\n        <circle cx=\"320\" cy=\"232\" r=\"20\"/>\n        <path d=\"M288 256 Q320 248 352 256 L366 300 H274 Z\"/>\n        <path d=\"M288 262 Q272 280 276 300 M352 262 Q368 280 364 300\"/>\n        <path d=\"M300 318 H340 M300 336 H340\"/>\n        <path d=\"M150 338 Q160 270 200 236 Q236 212 258 164\"/>\n        <path d=\"M490 338 Q480 270 440 236 Q404 212 382 164\"/>\n        <path d=\"M100 370 H540\"/>\n      </g>\n      <g fill=\"#2b2521\">\n        <circle cx=\"258\" cy=\"164\" r=\"8\"/><circle cx=\"382\" cy=\"164\" r=\"8\"/>\n      </g>\n      <g stroke=\"#2b2521\" stroke-width=\"1.9\" fill=\"none\" stroke-linecap=\"round\">\n        <path d=\"M258 156 L250 144 M382 156 L390 144\"/>\n        <path d=\"M176 300 L184 290 M196 270 L206 262 M222 246 L232 238 M424 300 L416 290 M404 270 L394 262 M378 246 L368 238\"/>\n      </g>\n      <g stroke=\"#2b2521\" stroke-width=\"1.9\" fill=\"none\" stroke-linejoin=\"round\" stroke-linecap=\"round\">\n        <circle cx=\"222\" cy=\"274\" r=\"10\"/><path d=\"M208 286 L204 338 H240 L236 286 Z\"/>\n        <circle cx=\"418\" cy=\"274\" r=\"10\"/><path d=\"M404 286 L400 338 H436 L432 286 Z\"/>\n      </g>\n      <rect x=\"248\" y=\"104\" width=\"144\" height=\"54\" rx=\"4\" fill=\"#2b2521\"/>\n      <text x=\"320\" y=\"143\" font-family=\"Songti SC,STSong,serif\" font-size=\"30\" text-anchor=\"middle\" fill=\"#f2ebdf\" letter-spacing=\"4\">神思普被</text>\n    </g>\n  </svg>"
+}
+;
+/* ================= 数据：玩家端三章 ================= */
+const CH=[
+{
+  eyebrow:'第 一 章',title:'铜铃',
+  story:`<p>暮色里，你站在梧桐老街的入口。<em>四十年前的雨夜</em>，邮差顾长风从这里取走最后一封信，再没有人见过他。</p>
+  <p>你手里的信只有一句话：「想知道我去了哪，先记住我出发的年份。它刻在铜上，伸手去摸。」</p>`,
+  duo:{a:'A 机｜年份前两位是「19」',b:'B 机｜后两位之和为 10，十位比个位小 4'},
+  task:{go:'沿主街步行约百米，找墙角那只<b>挂着铜铃的老邮筒</b>',
+        do:'一人读信，另一人绕到邮筒<b>侧面</b>，找到小铜牌上的<b>四位数字年份</b>',
+        note:'步行约 2 分钟 · 全程人行道'},
+  verify:{type:'input',label:'输入铜牌上的四位年份',answer:'1937',
+    err:'铜铃轻轻晃了晃，像在说：年份不对。再摸摸那块铜牌。'},
+  hints:['别看邮筒正面——侧面有一块小铜牌','铜牌第一行是「投用」，年份在下一行','是一个三〇年代的年份：19__'],
+  ok:'邮筒底部「咔」地弹开暗格，第二封信躺在里面。信封上画着一盏灯笼。'
+},
+{
+  eyebrow:'第 二 章',title:'暗号',
+  story:`<p>灯笼巷深处，只有一家店还亮着灯——<em>老周钟表店</em>。</p>
+  <p>第二封信末尾写着：「守店的人等一句暗号，等了四十年。暗号就刻在<b>他的招牌</b>里——长夜之后，天总要亮。」</p>`,
+  duo:{a:'A 机｜暗号前两个字，在招牌左半',b:'B 机｜后两个字在招牌右半，和「天亮」有关'},
+  task:{go:'进店，找柜台后<b>擦拭怀表的老人</b>',
+        do:'一人抬头读<b>招牌上的刻字</b>，一人组织成完整的话，<b>向老周说出暗号</b>',
+        note:'店内消费不强制 · 对完暗号再走'},
+  verify:{type:'chat',keyword:'长夜将尽',
+    npc:'老周 · 钟表店'},
+  hints:['招牌上刻着四个字','暗号以「长夜」开头','完整暗号：长夜将尽'],
+  ok:'老人合上怀表，从抽屉取出一枚黄铜齿轮：「钟楼的钥匙，顾长风留下的。」'
+},
+{
+  eyebrow:'第 三 章',title:'碑文',
+  story:`<p>齿轮咬合，钟楼的门开了。楼梯尽头的墙角立着一块<em>建塔碑文</em>，被岁月磨得斑驳。</p>
+  <p>最后一封信只有一行字：「碑文里，有一个<em>本不属于它的字</em>。找到它，你就找到了我。」</p>`,
+  duo:{a:'A 机｜碑文末尾被补刻了四个字',b:'B 机｜刻痕最新的那一处就是它'},
+  task:{go:'登上钟楼二层，找到<b>墙角的石碑</b>',
+        do:'一人用手机<b>拍下三处细节</b>，另一人对照信件，找出<b>刻痕明显更新</b>的那一处',
+        note:'楼梯较陡 · 注意脚下'},
+  verify:{type:'photo',
+    opts:[{l:'门牌',w:1},{l:'雕花木门',w:1},{l:'碑文末尾',w:0}],
+    err:'这处属于老街的日常，不是那个「多出来的字」。注意刻痕的新旧。'},
+  hints:['碑文是民国刻的，看年代','三张照片里，两张属于同一时代','「长夜将尽」四个字被补刻在碑文末尾'],
+  ok:'碑文末尾「长夜将尽」的刻痕明显更新。指尖抚过「尽」字——它凹陷下去，是一枚机关。钟声响起。'
+}
+];
+
+/* ================= 玩家端状态机 ================= */
+let g={ch:0,phase:'story',hints:[],used:0,t0:null,done:[],scriptIds:[],chapters:[],log:[],preview:false};
+
+/* ===== 登录门：玩家必须用 Semi 登录才能玩（进度跟着账号走）；创作者端用内部超级密码 ===== */
+let ME=null,gateKind=null;   /* gateKind：'player' | 'creator'，表示登录门现在在为谁服务 */
+function showGate(kind){
+  gateKind=kind;
+  const g=document.getElementById('gate');if(!g)return;g.classList.add('show');
+  const isCreator=kind==='creator';
+  document.getElementById('gateSub').textContent=isCreator?'创 作 者 端 · 内 部':'线 上 读 剧 情 · 线 下 走 一 遭';
+  document.getElementById('gateBtn').style.display=isCreator?'none':'';
+  document.getElementById('gatePw').style.display=isCreator?'flex':'none';
+  document.getElementById('gateNote').innerHTML=isCreator?'玩家端需要用 Semi 账号登录后才能玩。<br>创作者端仅限内部人员。':'登录后你的进度会保存在账号里，换手机也能接着玩。';
+  const q=new URLSearchParams(location.search),e=q.get('login'),el=document.getElementById('gateErr');
+  el.textContent=e==='denied'?'你取消了 Semi 授权，没有登录。':e==='expired'?'登录请求已过期，请重新登录。':e==='failed'?'Semi 登录没有完成，请重试。':'';
+  if(!isCreator){
+    /* 托管层按 sharecode 放行：顺手带上，避免没 cookie 的浏览器被拦 */
+    const sc=q.get('sharecode'),to=APP_MODE==='both'?'/':'/player.html';
+    document.getElementById('gateBtn').href='/auth/semi/start?to='+encodeURIComponent(to)+(sc?'&sharecode='+encodeURIComponent(sc):'');
+  }else{
+    setTimeout(()=>{const i=document.getElementById('gatePwInput');if(i&&g.classList.contains('show'))i.focus();},50);
+  }
+}
+function hideGate(){document.getElementById('gate').classList.remove('show');}
+function renderMe(){
+  const box=document.getElementById('meBox');if(!box)return;
+  box.style.display=ME&&ME.role==='creator'?'flex':'none';
+  if(ME)document.getElementById('meHandle').textContent=ME.handle||('Semi 用户 '+String(ME.sub).slice(0,6));
+}
+function afterLogin(){
+  hideGate();renderMe();loadProgress();
+  if(gateKind==='creator'&&APP_MODE!=='player'){mode('creator');}
+  else{if(location.hash)parseHash();}
+  gateKind=null;
+  /* 登录后刷新一次剧本库，让首页出现账号栏 */
+  const home=document.getElementById('scrHome');
+  if(home&&home.style.display!=='none'&&!document.querySelector('.tw-skip'))initPlayer();
+}
+function checkLogin(){
+  return fetch('/api/me',{cache:'no-store'}).then(r=>r.json()).then(d=>{
+    ME=(d&&d.user)||null;renderMe();
+    if(!ME){
+      if(gateKind&&d&&d.semi===false&&gateKind!=='creator')document.getElementById('gateErr').textContent='Semi 登录尚未配置凭证，请联系管理员。';
+      return null;
+    }
+    if(gateKind==='creator'&&ME.role!=='creator'){ME=null;renderMe();document.getElementById('gateErr').textContent='这个账号不是创作者，请输入内部密码。';return null;}
+    if(gateKind)afterLogin();
+    else loadProgress();
+    return ME;
+  }).catch(()=>{if(gateKind)document.getElementById('gateErr').textContent='网络异常，稍后再试。';return null;});
+}
+function creatorLogin(){
+  const pw=document.getElementById('gatePwInput').value;
+  fetch('/auth/creator-login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw})})
+    .then(r=>r.json().then(d=>({status:r.status,body:d})))
+    .then(({status,body})=>{
+      if(status!==200){document.getElementById('gateErr').textContent='密码不对。';document.getElementById('gatePwInput').select();return;}
+      ME=body.user;afterLogin();
+    }).catch(()=>{document.getElementById('gateErr').textContent='网络异常，稍后再试。';});
+}
+function logout(){
+  fetch('/auth/logout',{method:'POST'}).then(()=>location.reload()).catch(()=>toast('退出失败，请重试'));
+}
+function requirePlayer(){ if(ME)return true; showGate('player'); checkLogin(); return false; }
+function mode(m){
+  const p=document.getElementById('playerMode'),c=document.getElementById('creatorMode');
+  const tp=document.getElementById('tabP'),tc=document.getElementById('tabC');
+  if(m==='player'){p.style.display='block';c.style.display='none';tp.classList.add('active');tc.classList.remove('active');if(!ME)requirePlayer();}
+  else{
+    if(!ME||ME.role!=='creator'){showGate('creator');checkLogin();return;}
+    p.style.display='none';c.style.display='block';tc.classList.add('active');tp.classList.remove('active');
+    clearStyle();backLibrary();renderLibrary();renderMe();
+  }
+}
+
+/* ===== 首页剧本库 / 封面 / 独立链接 ===== */
+function publishedScripts(){return SCRIPTS.filter(s=>s.status==='已发布'&&!s.trashed);}
+
+/* ===== 风格与版式（剧本级设置） ===== */
+const STYLES={
+  yemon:{n:'夜幕鎏金',bg:'#0d0b09',ink:'#d4a24e'},
+  zhusha:{n:'朱砂纸墨',bg:'#f2ebdf',ink:'#b3432c'},
+  dianlan:{n:'靛蓝海图',bg:'#eef0ea',ink:'#1f4e79'},
+  lanshai:{n:'蓝晒图纸',bg:'#0e2a47',ink:'#f2d16b'},
+  baozhi:{n:'老报纸铅字',bg:'#ece6d8',ink:'#1c1c1c'},
+  xuanzhi:{n:'宣纸水墨',bg:'#f6f3ec',ink:'#8c3b2e'},
+  niupi:{n:'牛皮纸档案',bg:'#d9c7a3',ink:'#7a2e1f'},
+};
+const LAYOUTS={three:'三态',one:'单屏',scroll:'长卷'};
+function applyStyle(key){
+  document.querySelector('.phone').className='phone'+(key&&key!=='yemon'?' sk-'+key:'');
+  /* 风格同步到页面外壳（顶栏 / 页面底色），桌面端不再露出黑色边框 */
+  document.body.className=(key&&key!=='yemon'?'sk-'+key+' ':'')+'ply';
+}
+function clearStyle(){document.body.className='';document.querySelector('.phone').className='phone';}
+/* 风格不再让创作者选：按题材自动匹配，没填题材的老剧本沿用旧 style，再没有就默认 */
+const THEME_STYLE={'悬疑':'yemon','民俗':'zhusha','民国':'baozhi','历史':'niupi','爱情':'xuanzhi','亲子':'dianlan','恐怖':'lanshai','文艺':'xuanzhi','奇幻':'lanshai'};
+function styleOf(s){if(!s)return 'yemon';const t=(s.info||{}).theme||(infoOf(s)||{}).theme;return THEME_STYLE[t]||s.style||'yemon';}
+/* 封面块：1–4 字，字号随字数缩放；≥2 字竖排 */
+const COVER_F=[1,1,.9,.78,.62];
+function coverBlock(text,styleKey,cls){
+  const st=STYLES[styleKey]||STYLES.yemon;
+  const t=String(text||'').trim()||'遇';
+  const n=Math.min(t.length,4);
+  /* 卡片里的封面块横排；开始界面的竖版书封（cover-face）竖排 */
+  const vt=cls==='cover-face'&&n>=2?' vt':'';
+  return `<div class="scover${cls?' '+cls:''}" style="background:${st.bg};color:${st.ink};font-size:calc(var(--cs,24px)*${COVER_F[n]})"><span class="cv${vt}">${esc(t.slice(0,4))}</span></div>`;
+}
+function coverHTML(s,cls){return coverBlock(s.cover||scriptLabel(s).slice(0,1),styleOf(s),cls);}
+/* 水印字号随字数缩放 */
+const GLYPH_F=['min(70vh,620px)','min(70vh,620px)','min(34vh,300px)','min(22vh,190px)','min(16vh,140px)'];
+const DGlyph_F=['min(58vh,540px)','min(58vh,540px)','min(28vh,260px)','min(19vh,170px)','min(14vh,120px)'];
+function glyphHTML(text,cls,arr){
+  const t=String(text||'').trim()||'遇';const n=Math.min(t.length,4);
+  return `<div class="${cls}${n>=2?' vt':''}" style="--gf:${arr[n]}">${esc(t.slice(0,4))}</div>`;
+}
+/* 剧本卡片 = 小书封 + 标题/简介/署名 + 标签行。玩家端首页、创作者端剧本库、废纸篓、编辑预览共用 */
+function cardHTML(s,o){
+  o=o||{};
+  const desc=o.desc!==undefined?o.desc:(s.desc?esc(s.desc):(o.descHint?'<span style="opacity:.6">（还没写一句话简介）</span>':''));
+  return `<div class="scard${o.cls?' '+o.cls:''}"${o.attrs||''}>
+        ${o.badge||''}
+        ${coverHTML(s,'cover-face')}
+        <div class="sbody">
+          <div class="st2">${o.title!==undefined?esc(o.title):esc(scriptLabel(s))}${o.sub||''}</div>
+          ${desc?`<div class="sd2">${desc}</div>`:''}
+          ${s.author?`<div class="sa2">文 / ${esc(s.author)}</div>`:''}
+        </div>
+        <div class="sm2"><span>${o.meta!==undefined?o.meta:esc(metaOf(s))}</span><b>${o.foot||'进入 →'}</b></div>
+        ${o.actions||''}
+      </div>`;
+}
+function playerCardHTML(s,pv){
+  const st=progState(s);
+  return cardHTML(s,pv?{cls:'pvcard'}:{attrs:` onclick="startSingle(${SCRIPTS.indexOf(s)})"`,
+    foot:st==='done'?'已通关 · 再玩':st==='playing'?'继续 →':'进入 →'});
+}
+function curLayout(){const s=SCRIPTS[g.scriptIds[0]];return (s&&s.layout)||'three';}
+
+function toPlayChapter(c){
+  let verify;
+  const answersOf=()=>String(c.answer||'').split('|').map(x=>x.trim()).filter(Boolean);
+  if(c.type==='拍照识别') verify={type:'photo',opts:[{l:'现场目标',w:1},{l:'旁边的物体',w:0},{l:'远处的物体',w:0}],err:'不是这一处。再对照线索看看。'};
+  else if(c.type==='对话暗号') verify={type:'chat',keyword:c.answer,npc:'守店人'};
+  else if(c.type==='无验证') verify={type:'button',label:c.do||'继续前往下一站'};
+  else if(c.type==='开放题') verify={type:'open',label:(c.answer||'写下你的答案（如实作答即可）'),answer:'',err:'先写下一点内容。'};
+  else if(c.type==='多选答案') verify={type:'multi',answers:((c.answers&&c.answers.length?c.answers:['']).map(x=>String(x).trim()).filter(Boolean)),err:'有几个空还不对。再对照线索看看。'};
+  else if(c.type==='单选'||c.type==='多选') verify={type:'choice',multi:c.type==='多选',opts:(c.opts||[]).map(x=>String(x).trim()).filter(Boolean),answers:answersOf(),err:'不对。再看看提示。'};
+  else if(c.type==='现场二维码') verify={type:'input',label:'扫描现场二维码后输入其下方编号',answer:c.answer||'',err:'编号不对。再看一眼二维码下方。'};
+  else verify={type:'input',label:'输入你找到的答案',answer:c.answer,err:'不对。再看看提示。'};
+  const parts=String(c.title).split('·');
+  return {eyebrow:(parts.length>1?parts[0]:'章节').trim(),title:(parts.length>1?parts[1]:c.title).trim(),
+    story:'<p>'+String(c.story||'').split('\n').join('</p><p>')+'</p>',
+    task:{go:c.go||'',steps:String(c.go||'').split('\n').map(x=>x.trim()).filter(Boolean),do:c.do||'',note:'',side:c.side||[],img:c.img||''},
+    verify,hints:(c.hints||[]).filter(Boolean),
+    ok:String(c.ok||'验证通过，前往下一站。').replace(/\n/g,'<br>'),
+    duo:(c.duo&&c.duo.a)?c.duo:{a:'A 机｜'+c.go,b:'B 机｜'+c.do}};
+}
+function normalizeAnswer(s){
+  return String(s||'').replace(/[！-～]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0))
+    .replace(/\s+/g,'').replace(/[，。、；：！？“”‘’（）《》【】·,.;:!?"'()\[\]~—]/g,'').toLowerCase();
+}
+
+function buildChapters(ids){
+  let out=[];
+  ids.forEach(id=>{
+    const s=SCRIPTS[id];if(!s)return;
+    out=out.concat(s.chapters.map(toPlayChapter));
+  });
+  return out;
+}
+
+function scriptLabel(s){return (s.series&&s.series.vol)||s.title;}
+/* 剧本信息：地点 / 题材 / 时长（旧数据按 meta 字段自动迁移） */
+const MINS={s:'≤30 分',m:'30–60 分',l:'1–2 小时',xl:'半天'};
+function infoOf(s){
+  if(!s.info){
+    const parts=String(s.meta||'').split('·').map(x=>x.trim()).filter(Boolean);
+    const THEMES=['悬疑','民俗','民国','历史','爱情','亲子','恐怖','文艺','奇幻'];
+    let mins='';
+    if(/半天|一天|全天/.test(s.meta||''))mins='xl';
+    else{const n=String(s.meta||'').match(/(\d+)\s*分钟/);if(n)mins=+n[1]<=30?'s':(+n[1]<=60?'m':'l');}
+    const first=parts[0]||'';
+    s.info=THEMES.includes(first)?{place:'',theme:first,mins}:{place:first,theme:'',mins};
+  }
+  return s.info;
+}
+function metaOf(s){const f=infoOf(s);return [f.place,f.theme,s.chapters.length+' 关',MINS[f.mins]].filter(Boolean).join(' · ');}
+function ensureIds(){let ch=false;SCRIPTS.forEach(s=>{if(!s.id){s.id='s'+Math.random().toString(36).slice(2,8);ch=true;}});return ch;}
+let homeF={place:'全部',mins:'全部'};
+function setFilter(k,v){homeF[k]=v;renderHome();}
+/* 分享：手机调系统分享面板，电脑复制链接 */
+function homeUrl(){return location.origin+location.pathname.replace(/[^/]*$/,'player.html')+location.search;}
+function scriptUrl(id){return homeUrl()+'#s-'+id;}
+function shareText(url,title){
+  const copy=()=>{const done=()=>toast('链接已复制 · 发给朋友吧');
+    const fb=()=>{const t=document.createElement('textarea');t.value=url;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();
+      try{document.execCommand('copy');done();}catch(e){toast('复制失败，请从地址栏复制');}t.remove();};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done,fb);else fb();};
+  if(navigator.share&&window.matchMedia('(pointer:coarse)').matches){navigator.share({title,url}).catch(()=>{});return;}
+  copy();
+}
+function shareHome(){shareText(homeUrl(),'奇遇记 · 选一个剧本，去街上走');}
+function shareCur(){
+  if(g.scriptIds.length===1){const s=SCRIPTS[g.scriptIds[0]];shareText(scriptUrl(s.id),'奇遇记 · '+scriptLabel(s));}
+  else shareText(homeUrl()+'#combo-'+g.scriptIds.join('.'),'奇遇记 · 组合路线');
+}
+function renderHome(){
+  const all=publishedScripts();
+  all.forEach(infoOf);
+  const places=[...new Set(all.map(s=>s.info.place).filter(Boolean))];
+  const buckets=['s','m','l','xl'].filter(k=>all.some(s=>s.info.mins===k));
+  if(homeF.place!=='全部'&&!places.includes(homeF.place))homeF.place='全部';
+  if(homeF.mins!=='全部'&&!buckets.includes(homeF.mins))homeF.mins='全部';
+  const pubs=all.filter(s=>(homeF.place==='全部'||s.info.place===homeF.place)&&(homeF.mins==='全部'||s.info.mins===homeF.mins));
+  const chip=(k,cur,list)=>`<div class="fchips">${[['全部','全部'],...list].map(([v,t])=>`<button class="fchip ${cur===v?'on':''}" onclick="setFilter('${k}','${esc(v)}')">${esc(t)}</button>`).join('')}</div>`;
+  const placeChips=places.length?chip('place',homeF.place,places.map(v=>[v,v])):'';
+  const minsChips=buckets.length?chip('mins',homeF.mins,buckets.map(k=>[k,MINS[k]])):'';
+  const seriesMap={},singles=[];
+  pubs.forEach(s=>{ if(s.series&&s.series.name){(seriesMap[s.series.name]=seriesMap[s.series.name]||[]).push(s);} else singles.push(s); });
+  const card=s=>playerCardHTML(s,false);
+  let shelves='';
+  Object.keys(seriesMap).forEach(name=>{
+    const vols=seriesMap[name], next=vols[0].series.next||[];
+    shelves+=`<div class="shelf"><div class="shelf-h"><span class="shelf-n">《${esc(name)}》</span><span class="shelf-m">系列 · ${vols.length} / ${vols.length+next.length} 卷开放</span></div>
+      <div class="script-grid">${vols.map(card).join('')}${next.map(n=>cardHTML(vols[0],{cls:'locked',badge:'<div class="badge2 dft">待续</div>',title:n,desc:'这一卷还没有开放。',meta:'—',foot:'待续'})).join('')}</div></div>`;
+  });
+  const singlesHtml=singles.length?`<div class="shelf"><div class="shelf-h"><span class="shelf-n">单本</span></div><div class="script-grid">${singles.map(card).join('')}</div></div>`:'';
+  document.getElementById('scrHome').innerHTML=`<div class="home">
+    <div class="hh-row"><div class="hh">奇遇记</div><div style="display:flex;align-items:center;gap:8px">${ME?`<div class="me"><b>${esc(ME.handle||('Semi 用户 '+String(ME.sub).slice(0,6)))}</b><button class="btn ghost" onclick="logout()">退出</button></div>`:''}<button class="share-btn" onclick="shareHome()">⤴ 分享</button></div></div>
+    <div class="hs">${homeF.place!=='全部'||homeF.mins!=='全部'?`筛选出 ${pubs.length} / ${all.length} 个剧本`:`已发布 ${all.length} 个剧本`} · 点卡片开始 · 或多选组合</div>
+    ${placeChips}${minsChips}
+    ${shelves}${singlesHtml}
+    <div class="combo-bar">
+      <div class="ct">组合游玩 · 选 2 个以上</div>
+      <div class="combo-chips">${all.map(s=>`<button class="chip" id="chip${SCRIPTS.indexOf(s)}" onclick="toggleCombo(${SCRIPTS.indexOf(s)})">${esc(scriptLabel(s))}</button>`).join('')}</div>
+      <button class="btn ghost" id="comboBtn" style="opacity:.5" onclick="startCombo()">开始组合路线</button>
+    </div>
+  </div>`;
+}
+
+function startSingle(id){
+  const s=SCRIPTS[id];
+  if(!s||s.trashed||s.status!=='已发布'){toast('这个剧本已下架');return;}
+  g.scriptIds=[id];
+  location.hash='s-'+s.id;
+  showCover();
+}
+let comboSel=[];
+function toggleCombo(id){
+  comboSel=comboSel.includes(id)?comboSel.filter(x=>x!==id):comboSel.concat(id);
+  document.getElementById('chip'+id).classList.toggle('on',comboSel.includes(id));
+  document.getElementById('comboBtn').style.opacity=comboSel.length>=2?'1':'.5';
+}
+function startCombo(){
+  if(comboSel.length<2){toast('至少选 2 个剧本');return;}
+  g.scriptIds=comboSel.slice();
+  location.hash='combo-'+comboSel.join('.');
+  showCover();
+}
+
+function showCover(){
+  const ids=g.scriptIds;
+  const single=ids.length===1?SCRIPTS[ids[0]]:null;
+  const total=buildChapters(ids).length;
+  const desc=single?single.desc:ids.map(i=>'《'+SCRIPTS[i].title+'》').join(' + ')+'，连成一条路线，一次走完。';
+  const meta=single?metaOf(single):(ids.length+' 个剧本 · 共 '+total+' 关');
+  const el=document.getElementById('scrCover');
+  const sk=styleOf(single||SCRIPTS[ids[0]]);
+  const face=coverBlock(single?(single.cover||scriptLabel(single).slice(0,1)):'组合路线',sk,'cover-face');
+  /* 署名行：有卷名时顺带标出系列名（大标题是卷名），否则标题本身就是剧本名 */
+  const byline=single?((single.series&&single.series.vol&&single.series.name?`《${esc(single.series.name)}》 · `:'')+(single.author?'文 / '+esc(single.author):'')):'';
+  const byHtml=byline?`<div class="byline">${byline}</div>`:'';
+  const tail=`<div class="meta">${meta.split(' · ').map(x=>'<span>'+x+'</span>').join('')}</div>
+    ${startButtons(single)}
+    <div class="ft">答案不在屏幕里，在路上</div>
+    <div class="cover-links"><button class="back-link" onclick="leaveCover()">‹ ${g.preview?'返回创作者端':'返回剧本库'}</button>${g.preview?'':`<button class="back-link" onclick="shareCur()">⤴ 分享${single?'这个剧本':'路线'}</button>`}</div>`;
+  el.innerHTML=isDesk()?`
+    <div class="cover-l">
+      ${glyphHTML(single?(single.cover||scriptLabel(single).slice(0,1)):'组合','cover-glyph',GLYPH_F)}
+      ${face}
+      <h1>${single?esc(scriptLabel(single)):'组合<em>路线</em>'}</h1>
+      ${byHtml}
+      <p>${desc}</p>
+    </div>
+    <div class="cover-r">${tail}</div>`:`
+    ${face}
+    <h1>${single?esc(scriptLabel(single)):'组合<em>路线</em>'}</h1>
+    ${byHtml}
+    <p>${desc}</p>
+    ${tail}`;
+  document.getElementById('scrHome').style.display='none';
+  document.getElementById('scrFlow').style.display='none';
+  el.style.display='flex';
+  applyStyle(sk);
+}
+/* 开始界面按钮：有存档 → 继续 / 从头开始；否则 → 开始 */
+function startButtons(single){
+  if(!single||g.preview)return `<button class="btn" onclick="start()">开 始</button>`;
+  const p=MY.progress[single.id];
+  const hasSave=p&&!p.finishedAt&&(p.ch>0||(p.done||[]).some(Boolean));
+  if(!hasSave)return `<button class="btn" onclick="start()">开 始</button>`;
+  return `<button class="btn" onclick="start(true)">继续 · 第 ${Math.min((p.ch||0)+1,p.total||99)} 关</button>
+    <button class="btn ghost" style="margin-top:8px" onclick="start(false)">从头开始</button>`;
+}
+function leaveCover(){
+  if(g.preview){
+    /* 预览返回：回到刚才正在编辑的剧本，不经过剧本库 */
+    g.preview=false;g.scriptIds=[];clearStyle();
+    document.getElementById('playerMode').style.display='none';
+    document.getElementById('creatorMode').style.display='block';
+    document.getElementById('tabC').classList.add('active');document.getElementById('tabP').classList.remove('active');
+    return;
+  }
+  location.hash='';initPlayer();
+}
+function ask(msg,yes,no){
+  const el=document.createElement('div');el.className='ask';
+  el.innerHTML=`<div class="ask-box"><div class="aq">${msg}</div><div class="abtns">
+    <button class="btn ghost" data-a="no">继续玩</button><button class="btn" data-a="yes">退出</button></div></div>`;
+  const close=()=>el.remove();
+  el.addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;close();a==='yes'?yes&&yes():no&&no();});
+  document.body.appendChild(el);
+}
+function exitGame(){
+  ask('退出当前进度？<br><small style="color:var(--dim)">'+(ME?'进度已存在账号里，下次可以接着玩':'已解开的关卡不会保留')+'</small>',()=>{
+    saveProgress(true);
+    if(g.preview){leaveCover();return;}
+    location.hash='';initPlayer();
+  });
+}
+
+function parseHash(){
+  let m=location.hash.match(/^#s-([a-z0-9]+)$/);
+  if(m){const i=SCRIPTS.findIndex(x=>x.id===m[1]);
+    if(i>=0&&SCRIPTS[i].status==='已发布'&&!SCRIPTS[i].trashed){g.scriptIds=[i];showCover();return;}
+    if(i>=0){location.hash='';toast('这个剧本已下架');return;}}
+  m=location.hash.match(/^#script-(\d+)$/);
+  if(m){const id=+m[1];
+    if(SCRIPTS[id]&&SCRIPTS[id].status==='已发布'&&!SCRIPTS[id].trashed){g.scriptIds=[id];showCover();return;}
+    if(SCRIPTS[id]){location.hash='';toast('这个剧本已下架');}}
+  m=location.hash.match(/^#combo-([\d.]+)$/);
+  if(m){const ids=m[1].split('.').map(Number).filter(i=>SCRIPTS[i]&&SCRIPTS[i].status==='已发布'&&!SCRIPTS[i].trashed);
+    if(ids.length>=2){g.scriptIds=ids;showCover();return;}}
+}
+
+function start(resume){
+  g.chapters=buildChapters(g.scriptIds);
+  if(!g.chapters.length){toast('这个剧本还没有内容');leaveCover();return;}
+  g.ch=0;g.phase='story';g.log=[];
+  g.hints=g.chapters.map(()=>0);g.done=g.chapters.map(()=>false);g.used=0;
+  g.answers={};g.finishedAt=null;g.t0=Date.now();
+  /* 续玩：从云端进度恢复关卡、提示、作答与开始时间 */
+  const p=resume&&MY.progress[progKey()];
+  if(p&&!p.finishedAt&&(p.done||[]).some(Boolean)){
+    g.done=g.chapters.map((_,i)=>!!(p.done&&p.done[i]));
+    g.hints=g.chapters.map((_,i)=>(p.hints&&p.hints[i])||0);
+    g.used=g.hints.reduce((a,b)=>a+b,0);
+    g.answers=p.answers||{};
+    g.ch=Math.min(p.ch||0,g.chapters.length-1);
+    if(g.done[g.ch]&&g.ch<g.chapters.length-1)g.ch++;
+    if(p.startedAt)g.t0=p.startedAt;
+    if(curLayout()==='scroll'){g.chapters.forEach((c,i)=>{if(g.done[i]&&i<g.ch)g.log.push(storyBlock(c,true)+`<div class="sok"><b>✓ 第 ${i+1} 关 · 已解开</b>${c.ok}</div>`);});}
+    toast('已接上上次进度 · 第 '+(g.ch+1)+' 关');
+  }
+  document.getElementById('scrHome').style.display='none';
+  document.getElementById('scrCover').style.display='none';
+  document.getElementById('scrFlow').style.display='block';
+  render();
+  saveProgress(true);
+}
+
+/* ===== 玩家进度：登录后存在账号里，换设备也能接着玩 =====
+   GET /api/progress → { progress }     POST /api/progress ← { key, patch, device } */
+let MY={progress:{}},progTimer=null;
+function loadProgress(){
+  if(!ME)return;
+  fetch('/api/progress',{cache:'no-store'}).then(r=>r.json()).then(d=>{
+    if(!d||!d.progress)return;
+    MY.progress=d.progress;
+    const home=document.getElementById('scrHome');
+    if(home&&home.style.display!=='none'&&!document.querySelector('.tw-skip'))initPlayer();
+  }).catch(()=>{});
+}
+function progKey(){
+  const ids=g.scriptIds.map(i=>(SCRIPTS[i]&&SCRIPTS[i].id)||('idx'+i));
+  return ids.length===1?ids[0]:'combo:'+ids.join('.');
+}
+function saveProgress(now){
+  if(!ME||g.preview||!g.chapters.length)return;
+  clearTimeout(progTimer);
+  if(!now){progTimer=setTimeout(()=>saveProgress(true),800);return;}
+  const key=progKey();
+  const body={key,device:isDesk()?'desktop':'mobile',patch:{
+    title:g.scriptIds.length===1?scriptLabel(SCRIPTS[g.scriptIds[0]]):'组合路线',
+    mode:g.scriptIds.length===1?'single':'combo',
+    ids:g.scriptIds.map(i=>(SCRIPTS[i]&&SCRIPTS[i].id)||('idx'+i)),
+    ch:g.ch,done:g.done,hints:g.hints,answers:g.answers||{},used:g.used,
+    startedAt:g.t0,lastAt:Date.now(),finishedAt:g.finishedAt||null,total:g.chapters.length}};
+  fetch('/api/progress',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+    .then(r=>r.json()).then(d=>{if(d&&d.progress)MY.progress[key]=d.progress;}).catch(()=>{});
+}
+function progState(s){   /* 某个剧本对当前玩家的状态：null 没玩过 | 'playing' | 'done' */
+  if(!ME||!s||!s.id)return null;
+  const p=MY.progress[s.id];if(!p)return null;
+  if(p.finishedAt)return 'done';
+  return (p.ch>0||(p.done||[]).some(Boolean))?'playing':null;
+}
+
+/* 三种版式共用的积木 */
+function imgHTML(img){
+  if(!img) return '';
+  if(img.startsWith('<svg')) return `<div class="cimg art">${img}</div>`;
+  if(/^(https?:|\.\/assets|assets\/)/.test(img)) return `<div class="cimg"><img src="${img}" alt="配图" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:'图片未能加载'}))"></div>`;
+  return `<div class="cimg ph">${img} · 配图位</div>`;
+}
+function storyBlock(ch,archived){
+  return `<div class="sch ${archived?'sdone':''}" ${archived?'':'id="curblock"'}>
+          <div class="eyebrow">${ch.eyebrow}</div>
+          <div class="ltitle">${ch.title}</div>
+          <div class="lbody">${ch.story}</div>
+          ${imgHTML(ch.task.img)}
+        </div>`;
+}
+function taskHTML(ch){
+  const t=ch.task;
+  const go=t.steps.length>1?`<ol class="steps">${t.steps.map(s=>'<li>'+s+'</li>').join('')}</ol>`:t.go+(t.note?`<small>${t.note}</small>`:'');
+  const side=t.side.length?`<div class="tt" style="margin-top:12px">OPTIONAL · 可选支线</div>
+    <div class="row"><div class="ic">✦</div><div class="tx side">${t.side.map(s=>'<span>'+s+'</span>').join('')}</div></div>`:'';
+  return `<div class="task">
+    <div class="tt">WHERE · 去哪</div>
+    <div class="row"><div class="ic">📍</div><div class="tx">${go}</div></div>
+    <div class="tt" style="margin-top:12px">WHAT · 做什么</div>
+    <div class="row"><div class="ic">🔍</div><div class="tx">${t.do}</div></div>
+    ${side}
+  </div>`;
+}
+function duoHTML(){return '';}
+function verifyHTML(ch){
+  let v='';
+  if(ch.verify.type==='input'||ch.verify.type==='open'){
+    const isNum=ch.verify.type==='input'&&/^\d/.test(ch.verify.answer);
+    const openAsk=ch.verify.type==='open'&&ch.verify.label!=='写下你的答案（如实作答即可）';
+    v=`<div class="verify-box">
+        ${openAsk?`<div class="mlabel" style="text-align:left;margin:0 0 10px">${ch.verify.label}</div>`:''}
+        <input class="vinput" id="vin" placeholder="" maxlength="${isNum?6:30}" ${isNum?'inputmode="numeric"':''} style="${isNum?'':'letter-spacing:0;text-align:left'}" onkeydown="if(event.key==='Enter')check()">
+        <button class="btn" style="margin-top:10px" onclick="check()">${ch.verify.type==='open'?'写下 · 继续':'提 交'}</button>
+        <div class="err" id="verr">${ch.verify.err}</div>
+      </div>`;
+  }else if(ch.verify.type==='multi'){
+    v=`<div class="verify-box">
+        <div class="mlabel">${ch.verify.answers.length} 个空 · 全部填对才通过</div>
+        ${ch.verify.answers.map((_,i)=>`<input class="vinput mi" id="vin${i}" placeholder="" maxlength="30" style="letter-spacing:0;text-align:left" onkeydown="if(event.key==='Enter')check()">`).join('')}
+        <button class="btn" style="margin-top:10px" onclick="check()">提 交</button>
+        <div class="err" id="verr">${ch.verify.err}</div>
+      </div>`;
+  }else if(ch.verify.type==='button'){
+    v=`<button class="btn" style="margin-top:14px" onclick="pass()">${ch.verify.label} →</button>`;
+  }else if(ch.verify.type==='choice'){
+    v=`<div class="mlabel">${ch.verify.multi?'勾出所有正确项，再提交':'点选正确的一项'}</div>
+      <div class="choices">${ch.verify.opts.map((o,i)=>`<button class="cho" data-i="${i}" onclick="choose(this,${i})">${esc(o)}</button>`).join('')}</div>
+      ${ch.verify.multi?`<button class="btn" style="margin-top:12px" onclick="submitChoice()">提 交</button>`:''}
+      <div class="err" id="verr">${ch.verify.err}</div>`;
+  }else if(ch.verify.type==='photo'){
+    v=`<div class="photos">
+        ${ch.verify.opts.map((o,i)=>`<div class="po" onclick="pick(this,${o.w},${i})">
+          <div class="ph">${photoSvg(i)}</div><div class="pl">${o.l}</div></div>`).join('')}
+      </div>
+      <div class="err" id="verr" style="text-align:center">${ch.verify.err}</div>`;
+  }else if(ch.verify.type==='chat'){
+    v=`<div class="chat">
+        <div class="chat-list" id="clist">
+          <div class="msg npc"><div class="who">${ch.verify.npc}</div>……夜路不好走。说吧，你们找我做什么。</div>
+        </div>
+        <div class="chat-in">
+          <input id="cin" placeholder="" onkeydown="if(event.key==='Enter')say()">
+          <button onclick="say()">发送</button>
+        </div>
+      </div>`;
+  }
+  return v+`<button class="hint-btn" id="hbtn" onclick="hint()">💡 卡住了？请求提示</button>
+    <div class="hint-txt" id="htxt"></div>`;
+}
+
+function isDesk(){return window.matchMedia('(min-width:900px)').matches;}
+function progDots(){
+  let dots=`<div class="prog"><button class="exit" onclick="exitGame()">‹ 退出</button>`;
+  g.chapters.forEach((_,i)=>{
+    dots+=`<div class="pd ${g.done[i]?'done':(i===g.ch?'cur':'')}"></div>`;
+    if(i<g.chapters.length-1)dots+=`<div class="pln ${g.done[i]?'done':''}"></div>`;
+  });
+  return dots+`</div>`;
+}
+function deskGlyph(){
+  const s0=SCRIPTS[g.scriptIds[0]];
+  return glyphHTML(s0?(s0.cover||scriptLabel(s0).slice(0,1)):'遇','desk-glyph',DGlyph_F);
+}
+function renderDesk(ch,el,layout){
+  const hasImg=!!ch.task.img;
+  const stage=`<div class="desk-stage ${hasImg?'has-clue':''}">
+      ${deskGlyph()}
+      <div class="desk-prog">${progDots()}<div class="prog-label">第 ${g.ch+1} / ${g.chapters.length} 关</div></div>
+      <div class="desk-story">
+        <div class="eyebrow">${ch.eyebrow}</div>
+        <div class="ltitle">${ch.title}</div>
+        <div class="lbody">${ch.story}</div>
+      </div>
+      ${hasImg?`<div class="desk-clue"><div class="ctag">线 索 · 本 章 配 图</div>${imgHTML(ch.task.img)}</div>`:''}
+    </div>`;
+  let body='';
+  if(layout==='three'&&g.phase==='story'){
+    body=`<div class="desk-cue">现在，放下手机</div>
+      <button class="btn" onclick="g.phase='task';render()">接 受 任 务 →</button>`;
+  }else if(layout==='three'&&g.phase==='task'){
+    body=`${taskHTML(ch)}${duoHTML(ch)}
+      <div class="btn-row"><button class="btn" onclick="g.phase='verify';render()">我找到了 · 去验证</button></div>`;
+  }else if(layout==='scroll'){
+    body=`<div class="desk-cue">现在，放下手机</div>${taskHTML(ch)}${duoHTML(ch)}
+      <div class="desk-cue">回来后，在这里验证</div>${verifyHTML(ch)}`;
+  }else if(layout==='one'){
+    body=`<div class="desk-cue">现在，放下手机</div>${taskHTML(ch)}${duoHTML(ch)}
+      <div class="desk-cue">回来后，在这里验证</div>${verifyHTML(ch)}`;
+  }else{
+    body=verifyHTML(ch);
+  }
+  el.innerHTML=`<div class="desk">${stage}<div class="desk-panel"><div class="letter">${body}</div></div></div>`;
+  typeStory();
+}
+function render(){
+  const ch=g.chapters[g.ch], el=document.getElementById('scrFlow'), layout=curLayout();
+  if(isDesk()){renderDesk(ch,el,layout);return;}
+  let dots=progDots();
+  dots+=`<div class="prog-label">第 ${g.ch+1} / ${g.chapters.length} 关</div>`;
+
+  if(layout==='one'){
+    /* 单屏：剧情 + 任务 + 验证，一屏到底 */
+    el.innerHTML=dots+`<div class="state">
+        <div class="letter">
+          <div class="eyebrow">${ch.eyebrow}</div>
+          <div class="ltitle">${ch.title}</div>
+          <div class="lbody">${ch.story}</div>
+          ${imgHTML(ch.task.img)}
+          <div class="scue">现在，放下手机</div>
+          ${taskHTML(ch)}${duoHTML(ch)}
+          <div class="scue">回来后，在这里验证</div>
+          ${verifyHTML(ch)}
+        </div>
+      </div>`;
+  }
+  else if(layout==='scroll'){
+    /* 长卷：叙事不翻页，解开后剧情接着往下走 */
+    el.innerHTML=dots+`<div class="scroll-flow">
+        ${g.log.join('')}
+        ${storyBlock(ch,false)}
+        <div class="scue">现在，放下手机</div>
+        ${taskHTML(ch)}${duoHTML(ch)}
+        ${verifyHTML(ch)}
+      </div>`;
+  }
+  else{
+    /* 三态：剧情 → 任务卡 → 验证 */
+    if(g.phase==='story'){
+      el.innerHTML=dots+`<div class="state">
+          <div class="letter">
+            <div class="eyebrow">${ch.eyebrow}</div>
+            <div class="ltitle">${ch.title}</div>
+            <div class="lbody">${ch.story}</div>
+            ${imgHTML(ch.task.img)}
+          </div>
+          <div class="btn-row"><button class="btn" onclick="g.phase='task';render()">接 受 任 务 →</button></div>
+        </div>`;
+    }
+    else if(g.phase==='task'){
+      el.innerHTML=dots+`<div class="state">
+          <div class="letter">
+            <div class="eyebrow">任 务 卡</div>
+            <div class="ltitle">现在，放下手机</div>
+            ${taskHTML(ch)}${duoHTML(ch)}
+          </div>
+          <div class="btn-row">
+            <button class="btn" onclick="g.phase='verify';render()">我找到了 · 去验证</button>
+          </div>
+        </div>`;
+    }
+    else{
+      el.innerHTML=dots+`<div class="state">
+          <div class="letter">
+            <div class="eyebrow">验 证</div>
+            <div class="ltitle">说出你的答案</div>
+            ${verifyHTML(ch)}
+          </div>
+        </div>`;
+    }
+  }
+  const sc=document.getElementById('screen');
+  const tgt=layout==='scroll'&&document.getElementById('curblock');
+  if(tgt){sc.scrollTop=Math.max(0,tgt.offsetTop-118);}
+  else sc.scrollTop=0;
+  typeStory();
+}
+
+/* ===== 逐字浮现：剧本节奏为 type 时，本章剧情一个字一个字出现 ===== */
+let twTimer=null;
+function typeStory(){
+  if(twTimer){clearTimeout(twTimer);twTimer=null;}
+  document.querySelectorAll('.tw-skip').forEach(b=>b.remove());
+  const s0=SCRIPTS[g.scriptIds[0]];
+  if(!s0||s0.pace!=='type'||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const box=document.querySelector('#curblock .lbody, .desk-story .lbody, #scrFlow .letter .lbody');
+  if(!box||box.dataset.typed)return;
+  box.dataset.typed='1';
+  /* 剧情、配图、任务、验证：按从上到下的顺序，剧情打完再依次出现 */
+  const after=[];
+  let n=box.nextElementSibling;while(n){after.push(n);n=n.nextElementSibling;}
+  const blk=document.getElementById('curblock');
+  if(blk){let p=blk.nextElementSibling;while(p){after.push(p);p=p.nextElementSibling;}}
+  const clue=document.querySelector('.desk-clue');if(clue)after.push(clue);
+  const panel=document.querySelector('.desk-panel .letter');if(panel)[...panel.children].forEach(c=>after.push(c));
+  const uniq=[...new Set(after)];
+  uniq.forEach(e=>e.classList.add('tw-wait'));
+  const release=()=>{if(twTimer){clearTimeout(twTimer);twTimer=null;}uniq.forEach(e=>e.classList.remove('tw-wait'));};
+  const chars=[];
+  const wrap=node=>{[...node.childNodes].forEach(c=>{
+    if(c.nodeType===3){
+      const frag=document.createDocumentFragment();
+      for(const ch of c.textContent){const sp=document.createElement('span');sp.className='tw';sp.textContent=ch;frag.appendChild(sp);chars.push(ch);}
+      node.replaceChild(frag,c);
+    }else if(c.nodeType===1&&c.tagName!=='BR')wrap(c);
+  });};
+  wrap(box);
+  if(!chars.length){release();return;}
+  const els=box.querySelectorAll('.tw');
+  const skip=document.createElement('button');skip.type='button';skip.className='tw-skip';skip.textContent='显示全文';
+  const finish=()=>{release();els.forEach(e=>e.style.opacity='1');skip.remove();};  skip.onclick=finish;document.body.appendChild(skip);
+  els.forEach(e=>e.style.opacity='0');
+  let i=0;
+  const step=()=>{
+    els[i].style.opacity='1';i++;
+    if(i>=els.length){
+      /* 剧情打完：配图 → 任务 → 验证，逐块淡入 */
+      twTimer=null;
+      uniq.forEach((e,k)=>setTimeout(()=>e.classList.remove('tw-wait'),160*k));
+      skip.remove();
+      return;
+    }
+    const ch=chars[i-1];
+    const d=/[。！？…]/.test(ch)?420:/[，；：、—「」]/.test(ch)?230:(70+Math.random()*55);
+    twTimer=setTimeout(step,d);
+  };
+  twTimer=setTimeout(step,150);
+}
+
+function photoSvg(i){
+  if(i===0)return '<svg width="64" height="54"><rect x="7" y="8" width="50" height="38" rx="4" fill="#1c1710" stroke="#3a2f1f" stroke-width="2"/><text x="32" y="31" fill="#6a5c48" font-size="9" text-anchor="middle">梧桐17号</text></svg>';
+  if(i===1)return '<svg width="64" height="54"><rect x="10" y="6" width="44" height="42" rx="3" fill="#1c1710" stroke="#3a2f1f" stroke-width="2"/><path d="M10 18 Q32 5 54 18" stroke="#6a5c48" fill="none" stroke-width="2"/></svg>';
+  return '<svg width="64" height="54"><rect x="8" y="5" width="48" height="44" rx="2" fill="#1c1710" stroke="#3a2f1f" stroke-width="2"/><line x1="14" y1="16" x2="50" y2="16" stroke="#4a3f2f"/><line x1="14" y1="24" x2="46" y2="24" stroke="#4a3f2f"/><text x="32" y="40" fill="#d4a24e" font-size="8" text-anchor="middle">长夜将尽</text></svg>';
+}
+
+/* 流程高亮（侧注已移入项目文档，前端不再展示） */
+function markFlow(i){}
+
+/* 验证逻辑 */
+function matchOne(raw,ans){
+  const n=normalizeAnswer(raw),a=normalizeAnswer(ans);
+  if(!a)return n!=='';
+  return a===n||n.includes(a)||(n.length>=2&&a.includes(n));
+}
+function wrong(){const e=document.getElementById('verr');if(e){e.classList.remove('show');void e.offsetWidth;e.classList.add('show');}}
+function remember(v){ g.answers=g.answers||{}; g.answers[g.ch]=String(v).slice(0,500); }
+function check(){
+  const ch=g.chapters[g.ch];
+  if(ch.verify.type==='multi'){
+    const vals=ch.verify.answers.map((_,i)=>{const el=document.getElementById('vin'+i);return el?el.value.trim():'';});
+    remember(vals.join(' | '));
+    const ok=ch.verify.answers.every((ans,i)=>vals[i]!==''&&matchOne(vals[i],ans));
+    if(ok)pass();else wrong();return;
+  }
+  const el=document.getElementById('vin');const raw=el.value.trim();remember(raw);
+  if(ch.verify.type==='open'){ if(raw)pass(); else wrong(); return; }
+  if(ch.verify.type==='input'){
+    if(ch.verify.answer.split('|').map(x=>x.trim()).some(a=>a&&matchOne(raw,a)))pass();else wrong();
+  }
+}
+function choose(el,i){
+  const ch=g.chapters[g.ch],ans=ch.verify.answers.map(normalizeAnswer);
+  if(!ch.verify.multi){
+    remember(ch.verify.opts[i]);
+    if(ans.includes(normalizeAnswer(ch.verify.opts[i]))){el.classList.add('right');setTimeout(pass,500);}
+    else{el.classList.remove('wrong');void el.offsetWidth;el.classList.add('wrong');wrong();}
+    return;
+  }
+  el.classList.toggle('on');
+}
+function submitChoice(){
+  const ch=g.chapters[g.ch],ans=ch.verify.answers.map(normalizeAnswer);
+  const sel=[...document.querySelectorAll('.cho.on')].map(b=>normalizeAnswer(ch.verify.opts[+b.getAttribute('data-i')]));
+  remember(sel.join(' | '));
+  if(sel.length&&sel.length===ans.length&&ans.every(a=>sel.includes(a)))pass();else wrong();
+}
+function pick(el,w){
+  if(w===0){el.classList.add('right');setTimeout(pass,600);}
+  else{el.classList.remove('wrong');void el.offsetWidth;el.classList.add('wrong');
+    const e=document.getElementById('verr');if(e){e.classList.remove('show');void e.offsetWidth;e.classList.add('show');}}
+}
+function say(){
+  const ch=g.chapters[g.ch],inp=document.getElementById('cin'),list=document.getElementById('clist');
+  const v=inp.value.trim();if(!v)return;
+  remember(v);
+  list.insertAdjacentHTML('beforeend',`<div class="msg me"><div class="who">你</div>${esc(v)}</div>`);
+  inp.value='';list.scrollTop=list.scrollHeight;
+  setTimeout(()=>{
+    let r;
+    const clean=v.replace(/[，。,.!！?？\s]/g,'');
+    if(clean.includes(ch.verify.keyword)||ch.verify.keyword.includes(clean)&&clean.length>=4){
+      list.insertAdjacentHTML('beforeend',`<div class="msg npc"><div class="who">${ch.verify.npc}</div>……他沉默几秒，缓缓点头：「四十年了，终于有人把这句话说完整了。」</div>`);
+      list.scrollTop=list.scrollHeight;setTimeout(pass,900);return;
+    }
+    if(v.includes('暗号')||v.includes('口令'))r='「我这条街的规矩，只听完整的话。信上写着什么，就说什么。」';
+    else if(v.includes('顾')||v.includes('信'))r='「顾长风……那是个把每封信当命的人。想找他，先把该说的话说对。」';
+    else if(v.includes('你好')||v.includes('老板'))r='「夜里来钟表店的，要么修表，要么找答案。你们是哪一种？」';
+    else r='老人摇头，继续擦怀表：「一句都不是我要听的。抬头，看看我的招牌。」';
+    list.insertAdjacentHTML('beforeend',`<div class="msg npc"><div class="who">${ch.verify.npc}</div>${r}</div>`);
+    list.scrollTop=list.scrollHeight;
+  },550);
+}
+function hint(){
+  const ch=g.chapters[g.ch];
+  if(g.hints[g.ch]>=ch.hints.length){toast('提示已全部给出 · 答案就在眼前');return;}
+  const h=document.getElementById('htxt');
+  h.innerHTML=(g.hints[g.ch]>0?h.innerHTML+'<br>':'')+ch.hints[g.hints[g.ch]];
+  h.classList.add('show');
+  g.hints[g.ch]++;g.used++;saveProgress();
+  const b=document.getElementById('hbtn');
+  if(g.hints[g.ch]>=ch.hints.length){b.textContent='💡 提示已全部给出';b.disabled=true;b.style.opacity=.5;}
+  else b.textContent=`💡 再要一条（剩 ${ch.hints.length-g.hints[g.ch]} 条）`;
+}
+function pass(){
+  const ch=g.chapters[g.ch];
+  g.done[g.ch]=true;
+  saveProgress();
+  if(curLayout()==='scroll'){
+    /* 长卷：不弹层、不翻页，结果写进叙事，下一章接着往下 */
+    g.log.push(storyBlock(ch,true)+`<div class="sok"><b>✓ 第 ${g.ch+1} 关 · 已解开</b>${ch.ok}</div>`);
+    nextChapter();return;
+  }
+  document.getElementById('flashDesc').textContent=ch.ok;
+  document.getElementById('flash').classList.add('show');
+}
+function nextChapter(){
+  if(g.ch<g.chapters.length-1){g.ch++;g.phase='story';render();}
+  else ending();
+}
+function closeFlash(){
+  document.getElementById('flash').classList.remove('show');
+  nextChapter();
+}
+function ending(){
+  if(!g.finishedAt){g.finishedAt=Date.now();saveProgress(true);}
+  const min=Math.max(1,Math.floor((Date.now()-g.t0)/60000));
+  const ids=g.scriptIds, single=ids.length===1?SCRIPTS[ids[0]]:null;
+  const story=single
+    ?(single.ending
+      ?single.ending
+      :`<b>《${single.title}》</b>走完了最后一站。${single.desc}<br><br>这座城的故事，还远远没有讲完。`)
+    :`<b>${ids.length} 个剧本，一条路线。</b><br>`+ids.map(i=>'《'+SCRIPTS[i].title+'》').join(' · ')+`<br><br>每一站都走到了。这座城的夜，被你们走了一遍。`;
+  const sub='CITY MYSTERY · '+g.chapters.length+' STOPS';
+  const cardTitle=single?('《'+single.title+'》 · 纪念卡'):'组合路线 · 纪念卡';
+  document.getElementById('scrFlow').innerHTML=`
+  <div class="ending">
+    <h2>${single&&single.ending?'真 相':'走 完 了'}</h2><div class="sub">${sub}</div>
+    <div class="mem">
+      <div class="seal">✉</div><h3>${cardTitle}</h3>
+      <p>${story}</p>
+    </div>
+    <div class="stats">
+      <div class="ms"><div class="v">${min} 分</div><div class="k">用时</div></div>
+      <div class="ms"><div class="v">${g.chapters.length}/${g.chapters.length}</div><div class="k">关卡</div></div>
+      <div class="ms"><div class="v">${g.used}</div><div class="k">提示</div></div>
+    </div>
+    <button class="btn" onclick="toast('✉ 纪念卡已保存')">保存纪念卡</button>
+    <div class="ft">一个人的夜行，也走到了终点</div>
+    <button class="btn ghost" style="margin-top:10px" onclick="g.preview?leaveCover():(location.hash='',initPlayer())">${g.preview?'← 返回创作者端':'← 回到剧本库'}</button>
+  </div>`;
+}
+
+/* ================= 创作者端：多剧本管理 ================= */
+function cardFromCh(c){
+  return {
+    title:c.eyebrow+' · '+c.title,
+    story:c.story.replace(/<\/?p>|<\/?em>|<\/?b>/g,'').trim(),
+    go:c.task.go.replace(/<\/?b>|<\/?small>/g,''),
+    do:c.task.do.replace(/<\/?b>/g,''),
+    type:{input:'文字答案',chat:'对话暗号',photo:'拍照识别'}[c.verify.type],
+    answer:c.verify.answer||c.verify.keyword||'拍照识别',
+    hints:c.hints,
+    duo:c.duo||null,
+    ok:c.ok,side:[],img:''
+  };
+}
+
+let SCRIPTS=[
+  {title:'测试1',author:'林拾（你）',status:'已发布',layout:'three',style:'yemon',
+   ending:'顾长风没有失踪。<b>那封最后的信，是写给四十年后替他送信的人。</b>钟楼顶层，他守着没人认领的信，一封封送到了今天。最后一封，写着你的名字。<br><br><b>长夜将尽，信总会送到。</b>',
+   meta:'悬疑 · 3 章 · 40 分钟 · 2 人',
+   desc:'四十年前雨夜消失的邮差，留下一封写给未来的信。',
+   cover:'夜',
+   chapters:CH.map(cardFromCh)},
+  {title:'测试2',author:'老白',status:'草稿',layout:'one',style:'baozhi',
+   meta:'民国 · 3 章 · 55 分钟 · 2–3 人',
+   desc:'说书人失踪那晚，茶馆的灯没有人去关。',
+   cover:'茶',
+   chapters:[
+     {title:'第一章 · 收灯',story:'说书人失踪的第二天，伙计在第三张桌子的茶碗底下摸到一枚铜钱——背面刻着一个「归」字。',
+      go:'穿过戏台侧门，找挂着木匾的正门口',do:'一人摸铜钱背面的刻字，一人数门匾上的字号，找出笔画数与之相同的那一枚',
+      type:'文字答案',answer:'归',hints:['铜钱背面的字，门匾上也能找到','那个字与「回家」有关','单字：归']},
+     {title:'第二章 · 账本',story:'柜台深处的账本缺了最后一页，伙计说：撕页的人，留下了掌纹。',
+      go:'进店，找柜台左手边的旧账本架',do:'两人分工比对书架上账册的磨损位置，找出被翻得最旧的那一本',
+      type:'拍照识别',answer:'账本架照片',hints:['看书脊的磨损','被常翻的那本，书脊是歪的','最下面一排，左数第三本']},
+     {title:'第三章 · 未完的评书',story:'戏台上留了半张戏折子，折子的背面，是今晚该说的最后一个故事。',
+      go:'绕到戏台背后，找贴墙的戏折子',do:'一人读折子背面的口诀，另一人向邻铺掌柜说出完整暗号',
+      type:'对话暗号',answer:'灯下归人',hints:['折子上写着「灯下有人」','掌柜的规矩是听四个字','完整暗号：灯下归人']}
+   ]},
+  {title:'测试3',author:'林拾（你）',status:'已发布',layout:'scroll',style:'dianlan',
+   meta:'民俗 · 2 章 · 25 分钟 · 2 人',
+   desc:'桥头石狮子口中的石球换了位置，老人们说，雾天它会自己转。',
+   cover:'雾',
+   chapters:[
+     {title:'第一章 · 石球',story:'守桥人老陈在雾起的日子从不回家。\n他的笔记只有一行：雾起时，狮口含珠，珠上有字。\n你在桥头站定。雾从河面漫上来，先是没了桥栏，再是没了对岸。四只石狮子只剩两只还露着头——东侧那只，嘴里的石球好像和昨天不一样。\n笔记背面还有一句：球会转，字不会自己转，得有人伸手。',
+      go:'上桥，找桥头东侧的石狮子',do:'一人稳住手电照狮口，另一人辨认石球上被磨浅的刻字',
+      type:'文字答案',answer:'镇',hints:['先看东侧那只','球体会转动，转到侧面','单字：镇']},
+     {title:'第二章 · 桥洞',story:'石球转到侧面时，露出来的是一个「镇」字。\n笔记最后一页画着桥洞的剖面图，标注处写着：水位线以下三尺。\n你下到桥洞步道。雾在洞口被灯切成两半，一半白，一半黄。水位刻度是红色的，一年一年的水在这里留下高低不一的线，像一段没写完的账。\n铁盒在石缝里，没有锁。',
+      go:'下到桥洞步道，找水位刻度',do:'一人找刻度，一人在刻度旁的石缝里摸出铁盒',
+      type:'现场二维码',answer:'铁盒内二维码',hints:['水位线是红色的','刻度旁有条较宽的石缝','铁盒无锁，直接打开']}
+   ]},
+  {title:'大理古城探索营',author:'创作者 · 大理组',status:'已发布',layout:'one',style:'zhusha',
+   meta:'大理 · 11 站 · 半天 · 2–4 人',
+   desc:'从古城门口的剪影出发，穿过五华楼、床单厂、人民路，一路走到天主教堂。一场关于"景观"与"真实"的探索。',
+   cover:'理',
+   chapters:[
+     {title:'01 · 门口的剪影',story:'你收到一条邀请信息，来到了大理古城。先看看门口这张剪影，猜猜两块牌子上应该是什么字。',
+      go:'站在古城门口，抬头看城楼上的两块牌子',do:'看清牌子上的字，输入名字',type:'文字答案',answer:'文献名邦|大理',img:DALI_ART[1],
+      hints:['抬头看城楼','四个字，刻在门楣上','文献名邦']},
+     {title:'02 · 门洞与文字密码',story:'一进南门，留意一个银庄，对面有一张官方地图，后面找路用得上。顺着门洞图形的指向看过去，答案藏在左侧牌子的字里行间。',
+      go:'进南门，找到门洞左侧的那块牌子',img:DALI_ART[2],do:'按门洞图形指向，数到第 3 排第 4、5、6 个字',type:'文字答案',answer:'五华楼',
+      hints:['先找门洞','左侧牌子，第 3 排','五华楼']},
+     {title:'03 · 沿途的五种食物',story:'往五华楼走的一路上，街边到处都是试吃和小吃。别急着赶路，去尝尝五种不同的食物，感受古城最直接、最热闹的热情。',
+      go:'沿主街往五华楼方向走',img:DALI_ART[3],do:'一路尝五种不同的食物，记下名字',type:'开放题',answer:'',
+      hints:['街边试吃随便尝','五种，不重复','写下五个名字即可']},
+     {title:'04 · 中毒反转',story:'吃下那些东西后，你突然发现自己"中毒"了。地图上找不到解药。先找到南诏文化城，穿过它一直往前走，再拐进左侧的小巷右转，才能找到床单厂解毒。',
+      go:'找南诏文化城，从它中间穿过去\n一直往前走，拐进左侧的小巷\n小巷里右转，走到床单厂的门口',img:DALI_ART[4],do:'找到床单厂的门牌号',type:'文字答案',answer:'56号|56',
+      hints:['穿过南诏文化城','左侧小巷右转','苍坪街 56 号']},
+     {title:'05 · 床单厂净化',story:'床单厂是原创和手作聚集的地方，和外面千篇一律的店铺完全不一样。让被外面吵闹拉扯的感官，在这里一点点缓过来。',
+      go:'进入床单厂',do:'逛满 30 分钟，让被外面吵闹拉扯的感官缓过来',type:'开放题',answer:'',side:['海豚阿德书店','大鹅商店','Lucky 姐的环球宝藏','怪猫艺术商店'],
+      hints:['不赶时间','四家店可以绕进去看看','输入"出发"继续']},
+     {title:'06 · 登上五华楼',story:'离开床单厂，去寻找五华楼并登上去，看看上面到底种着什么样的植物。',
+      go:'离开床单厂，找五华楼并登楼',img:DALI_ART[6],do:'看楼上种的植物',type:'文字答案',answer:'仙人掌',
+      hints:['五华楼在主街旁','上楼顶看','仙人掌']},
+     {title:'07 · 景观的真相',story:'站在五华楼上往下看，整条街像被某种看不见的东西悄悄染上了颜色。一模一样的招牌、亮得发烫的灯箱、循环播放的叫卖声，更像是在把你的眼睛、耳朵和胃口强行按住。而刚才的床单厂，是一块还没被完全同化的角落。走下楼去，你即将面对更直接、更吵闹的场面。',
+      go:'从五华楼下来',do:'读完这段，继续前往下一站',type:'无验证',answer:'',
+      hints:['','','']},
+     {title:'08 · 感官轰炸试炼',story:'找到路北侧很显眼的"巧克力工厂"。里面有循环播放的录音和强烈的感官刺激，可以进去逛一圈。今天的任务只有一个：忍住，不买任何东西。离开前，数一数店里的彩虹糖罐子。',
+      go:'五华楼下来往前，路北侧的巧克力工厂',do:'进去逛一圈但不消费，数彩虹糖罐子',type:'文字答案',answer:'68',
+      hints:['路北侧很显眼','不买，只数','68 个']},
+     {title:'09 · 人民路老照片',story:'人民路曾经是另一种模样：背着包到处走的人、抱着吉他唱歌的民谣歌手、在路边摆摊的手艺人。后来新的店铺、新的招牌一层层盖上来。看着这张老照片，在现在的街景里找一找那些痕迹。',
+      go:'走到人民路，对照老照片',do:'找人民路上的学校',type:'文字答案',answer:'大理第四中学|第四中学',img:DALI_ART[9],
+      hints:['人民路','一所学校','大理第四中学']},
+     {title:'10 · 小路与天主教堂',story:'离开人民路主线，拐弯处找广武路进去走走。沿途贩卖感官和文创的店铺越来越少，经过一家牛排馆，留意它右边的石头。一路走到尽头，是天主教堂。',
+      go:'人民路拐弯处进广武路，走到尽头',img:DALI_ART[10],do:'找牛排馆右边的石头，说出石头种类',type:'文字答案',answer:'寿山石|青田石|昌化石|巴林石',
+      hints:['牛排馆右边','四大名石之一','寿山石 / 青田石 / 昌化石 / 巴林石 任一']},
+     {title:'11 · 终章',story:'跨过玉洱河，走到天主教堂这一带，空气里的吵闹好像突然松了一口气。今天这场关于"景观"与"真实"的探索画上句号。剩下的时间交还给你：北门菜市场、烟花店、喜书，或者什么都不做。',
+      go:'跨过玉洱河，走到天主教堂',img:DALI_ART[11],do:'站一会儿。可选：北门菜市场、烟花店、喜书',type:'开放题',answer:'',
+      hints:['','','输入"完成"']}
+   ]},
+  {title:'神位未定',author:'神位未定创作组',status:'已发布',layout:'scroll',style:'zhusha',pace:'type',
+   meta:'大理本主 · 神都 · 7 关 · 40 分钟 · 1 人',
+   desc:'我记得三个人的一生。可我不知道，哪一个才是我。',
+   cover:'神',ending:'',
+   series:{name:'神位未定',vol:'卷一 · 被认出的我',next:['卷二 · 黑色的神将','卷三 · 沉江以后']},
+   chapters:[
+     {title:'序章 · 三段记忆',story:'我先听见鼓声。\n不是从远处传来的。它就在胸腔里，一下，又一下，把我从黑暗中敲醒。\n我站在队伍最前面。身后是列阵的士兵，脚下的路通向骠国。有人把兵符交到我手里，也有人捧着未批的文书等在帐外。他们叫我大军将，叫我清平官，仿佛这两个名字本来就属于同一个人。\n我低头看自己的手，掌心却浮出另一种颜色。黑暗在皮肤下燃烧，我有许多张脸，许多只手。有人称我护法，有人说我是天帝驾前的神将。\n然后水声涌了上来。泸水翻滚，铠甲沉得抬不起肩。江水灌进耳朵、鼻腔，吞没了没来得及说出口的话。很久以后，人们会用忠臣、将军、龙王这样的名字讲述那场战争；可此刻的我只知道，自己正在下沉。\n鼓声又响了。三种记忆挤在同一个身体里，只有一个地方越来越清楚——神都。我不知道是谁在叫我，只知道，脚已经朝那个方向迈了出去。',
+      go:'不用去任何地方。读完这段记忆，回答一个问题',do:'三种记忆，哪一段最像你',type:'开放题',answer:'案上的公文、燃烧的黑身、没顶的江水——哪一段记忆最像你？',img:SHENWEI_ART.drum,
+      hints:['没有对错','写一句就行','也可以只写一个词'],ok:'记忆落定。循着它，前往神都。'},
+     {title:'01 · 神都门楼',story:'那股力量把我带到一座旧庙前。石阶向上收紧，屋檐一层压着一层；正中的匾额写着「神都」。\n门扇上的彩绘人物肃然列立，连马匹都像在等候一次迟到了许多年的出行。此刻，我已经站在了神都的脚下，望着眼前——',
+      go:'站在神都门外，抬头看两扇门上的彩绘',do:'只数门扇上的人物神像，马不算',type:'文字答案',answer:'6',img:SHENWEI_ART.gate,
+      hints:['只看门扇，不看门楣和匾额','左右两扇门各数一半','六位'],ok:'六位人物。记忆里的门，与眼前重合了。'},
+     {title:'02 · 石狮与门环',story:'台阶旁，一只矮小的石狮从苔痕和乱石之间望着我。它的脸被风雨磨得奇怪，笑意却还在。\n「你终于回来了。」\n「我记不得是几百年，还是一千年前……但这张脸，我见过。」\n话音刚落，门上的将士像同时转过了眼睛。\n「陛下……是您吗？」\n陛下？这个称呼并没有让我感到荣耀，只让我更加困惑。我记得自己握过兵符，也批过公文；可我不记得自己坐上过皇位。',
+      go:'台阶旁找那只小石狮，再碰一碰门上的狮头门环，推门进去',do:'跨过门槛，写下你此刻站的位置，或第一眼看到的东西',type:'开放题',answer:'',img:SHENWEI_ART.lion,
+      hints:['石狮在台阶旁，比想象中矮','门环就在门扇上，碰一下','写什么都行，比如「已进入神都，跨过了门槛」'],ok:'门在身后合上。神都之内，财神当先映入眼帘。'},
+     {title:'03 · 碑文辨字',story:'门后映入眼帘的是财神。再向两边看，墙上各有一个大字，左为「都」，右为「神」。\n右边的碑只写着「神都」的标题，和文物保护单位的落款。左边的文字好像还有点意思——它记着一个名字。',
+      go:'进门后看左墙，找带「都」字的那块碑',do:'把碑文上的名字写下来，三个字',type:'文字答案',answer:'段宗牓|段宗榜',img:SHENWEI_ART.du,
+      hints:['三个字，第一个是「段」','最后一字左边是「片」，不是「木」','段宗牓（「牓」是「榜」的异体字）'],ok:'碑上的名字是「段宗牓」。原来，「牓」和「榜」是异体字。\n段宗牓。我在心里念了一遍。「本主？」「总管？」「皇帝？」……'},
+     {title:'04 · 碑文取数',story:'我从碑文中抬头，向左看，又向右看，最后回头望向刚刚走过的门。远处墙面上还有「莲池会」三个字。它是什么？谁在这里组织祭祀？先记下来。\n财神殿背后，另一块碑把两个数字写得格外清楚。它说，神都在大理众多神祇与景帝之中居于首位。',
+      go:'绕到财神殿背后，找另一块碑',do:'在碑文里找到两个数字：多少神祇、多少景帝',type:'多选答案',answers:['500','72'],img:SHENWEI_ART.numbers,side:['莲池会'],
+      hints:['都在碑文里，挨着写','一个是五百','五百神祇，七十二景帝'],ok:'记录完成：五百神祇，七十二景帝。碑文借这两个数字，强调神都的等级。'},
+     {title:'05 · 黑无常与旧碑',story:'我继续往里。黑无常立在一侧，吐出的红舌像一句尚未说完的警告；另一边的白无常神情平静。牛神与马神分守其旁，供桌、竹篮、纸花和人们日常使用的椅子挤在同一间殿里。\n白无常后面是一块记录功德的碑，感觉没什么用。倒是黑无常背后的那块，有点意思——只不过好像晦涩难懂。',
+      go:'内殿，绕到黑无常身后',do:'看清他背后立着的是什么，写下来',type:'文字答案',answer:'碑',img:SHENWEI_ART.warden,
+      hints:['白无常后面那块是功德碑，不是它','黑无常背后','一块旧碑，写「碑」「石碑」「碑文」都对'],ok:'获得线索：黑无常背后的旧碑。\n碑上的字晦涩，却像一句迟到的回答。我把它记下，继续往里。'},
+     {title:'06 · 正殿匾额',story:'我终于站在最深处的正殿中央。彩塑的龙从两侧盘向上方，文武与诸神围绕正中的红袍神像列开。那个人端坐不动，像一直在等我走到这里。\n我不敢立刻看他的脸，只能把头低下。\n正中的匾额上，好像写着什么。',
+      go:'走到正殿中央，抬头看正中的匾额',do:'黑底金字，从左到右读出四个字',type:'文字答案',answer:'神思普被',img:SHENWEI_ART.hall,
+      hints:['黑底金字','第一个字是「神」','神思普被'],ok:'「神思普被」。四个字落定时，殿内忽然安静得像没有人来过。\n闭上眼睛——战鼓骤然逼近。山雨落下来，山路被雨水和马蹄踏成泥浆。号角声把队伍推向骠国，金鼓、兵杖与人声在四周撞击。\n睁开眼睛。殿内所有的面孔仿佛同时把目光转向了我：「陛下，您回来了……」\n我的视野忽然向两侧张开，肩胛处传来陌生的重量。第一只手臂从身后伸出，紧接着是第二只。\n另一个我，正在醒来。'}
+   ]}
+];
+
+let curScript=-1;
+const DEFAULT_TITLES=new Set(SCRIPTS.map(x=>x.title));
+const SEED_SCRIPTS=JSON.parse(JSON.stringify(SCRIPTS));
+
+function liveScripts(){return SCRIPTS.filter(s=>!s.trashed);}
+function trashedScripts(){return SCRIPTS.filter(s=>s.trashed);}
+function timeAgo(t){
+  if(!t)return '';const d=Date.now()-t,m=Math.floor(d/60000);
+  if(m<1)return '刚刚';if(m<60)return m+' 分钟前';const h=Math.floor(m/60);if(h<24)return h+' 小时前';
+  return Math.floor(h/24)+' 天前';
+}
+function renderTrashBtn(){
+  const n=trashedScripts().length,b=document.getElementById('trashBtn');
+  if(!b)return;
+  b.textContent=n?'废纸篓（'+n+' 个可恢复）':'废纸篓（空）';b.classList.toggle('has',n>0);
+}
+function renderLibrary(){
+  const el=document.getElementById('scriptGrid'),list=liveScripts();
+  document.getElementById('libCount').textContent='共 '+list.length+' 个';
+  el.innerHTML=list.length?list.map(s=>{
+    const i=SCRIPTS.indexOf(s),pub=s.status==='已发布';
+    return cardHTML(s,{attrs:` data-id="${i}" onclick="openScript(${i})"`,
+      badge:`<div class="badge2 ${pub?'pub':'dft'}">${pub?'已发布':'草稿'}</div>`,
+      sub:s.series&&s.series.vol?`<small style="color:var(--dim);font-weight:400;font-size:11px;margin-left:6px">${esc(s.title)}</small>`:'',
+      descHint:true,foot:s.chapters.length+' 章 →',
+      actions:`<div class="sact" onclick="event.stopPropagation()">
+        ${pub?`<button class="btn ghost" onclick="offline(${i})">下线为草稿</button>`:`<button class="btn ghost" onclick="openScript(${i});publish()" title="章节不为空时直接发布">发布</button>`}
+        <button class="btn danger" onclick="trashScript(${i})">移入废纸篓</button>
+      </div>`});
+  }).join(''):`<div class="sd2" style="grid-column:1/-1;padding:30px;text-align:center">剧本库是空的 · 点击下方「新建空白剧本」开始</div>`;
+  renderTrashBtn();
+}
+/* ===== 下线 / 废纸篓 ===== */
+function offline(i){
+  const s=SCRIPTS[i];if(!confirm('下线《'+scriptLabel(s)+'》？\n玩家端立刻看不到，内容保留为草稿，改完再发布。'))return;
+  s.status='草稿';saveScripts();renderLibrary();toast('已下线 · 玩家端已同步');
+}
+function trashScript(i){
+  const s=SCRIPTS[i],pub=s.status==='已发布';
+  if(!confirm('把《'+scriptLabel(s)+'》移入废纸篓？\n'+(pub?'玩家端将立刻看不到这个剧本。':'')+'之后可以恢复。'))return;
+  if(curScript===i)backLibrary();
+  s.trashed=true;s.trashAt=Date.now();saveScripts();renderLibrary();
+  toast('已移入废纸篓 · 可随时恢复');
+}
+function restoreScript(i){
+  const s=SCRIPTS[i];delete s.trashed;delete s.trashAt;saveScripts();renderTrash();renderLibrary();
+  toast('已恢复《'+scriptLabel(s)+'》· '+(s.status==='已发布'?'玩家端已同步':'草稿'));
+}
+function purgeScript(i){
+  const s=SCRIPTS[i];
+  if(!confirm('彻底删除《'+scriptLabel(s)+'》？\n这一步不可恢复。'))return;
+  markGone(s.title);
+  SCRIPTS.splice(i,1);saveScripts();renderTrash();renderLibrary();
+  toast('已彻底删除');
+}
+function emptyTrash(){
+  const n=trashedScripts().length;if(!n)return;
+  if(!confirm('清空废纸篓（'+n+' 个剧本）？\n这一步不可恢复。'))return;
+  if(!confirm('再确认一次：真的全部删除？'))return;
+  for(let i=SCRIPTS.length-1;i>=0;i--)if(SCRIPTS[i].trashed){markGone(SCRIPTS[i].title);SCRIPTS.splice(i,1);}
+  saveScripts();renderTrash();renderLibrary();toast('废纸篓已清空');
+}
+function renderTrash(){
+  const list=trashedScripts(),el=document.getElementById('trashGrid');
+  document.getElementById('trashMeta').textContent=list.length?('共 '+list.length+' 个 · 可恢复或彻底删除'):'空';
+  el.innerHTML=list.length?list.map(s=>{
+    const i=SCRIPTS.indexOf(s),pub=s.status==='已发布';
+    return cardHTML(s,{cls:'trashed',attrs:` data-id="${i}"`,
+      badge:`<div class="badge2 dft">${pub?'原为已发布':'原为草稿'}</div>`,
+      desc:timeAgo(s.trashAt)+'移入 · '+s.chapters.length+' 章',
+      actions:`<div class="sact">
+        <button class="btn ghost" onclick="restoreScript(${i})">恢复</button>
+        <button class="btn danger" onclick="purgeScript(${i})">彻底删除</button>
+      </div>`});
+  }).join(''):`<div class="sd2" style="grid-column:1/-1;padding:40px;text-align:center">废纸篓是空的</div>`;
+  document.getElementById('trashActions').innerHTML=list.length?`<button class="btn ghost" style="letter-spacing:1px;opacity:.7" onclick="emptyTrash()">清空废纸篓</button>`:'';
+  renderTrashBtn();
+}
+function openTrash(){
+  document.getElementById('crLibrary').style.display='none';
+  document.getElementById('crEditor').style.display='none';
+  document.getElementById('crTrash').style.display='block';
+  renderTrash();
+}
+function closeTrash(){
+  document.getElementById('crTrash').style.display='none';
+  document.getElementById('crLibrary').style.display='block';
+  curScript=-1;renderLibrary();
+}
+
+function fillSelects(s){
+  document.getElementById('edLayout').innerHTML=Object.keys(LAYOUTS).map(k=>`<option value="${k}" ${(s.layout||'three')===k?'selected':''}>${LAYOUTS[k]}</option>`).join('');
+  document.getElementById('edPace').value=s.pace==='type'?'type':'instant';
+  const se=s.series||{};
+  document.getElementById('srName').value=se.name||s.title||'';document.getElementById('srVol').value=se.vol||'';
+  document.getElementById('srNext').value=(se.next||[]).join('、');
+  const f=infoOf(s);
+  document.getElementById('ifCover').value=s.cover||'';
+  document.getElementById('ifAuthor').value=s.author||'';
+  document.getElementById('ifDesc').value=s.desc||'';
+  document.getElementById('ifPlace').value=f.place||'';
+  document.getElementById('ifTheme').value=f.theme||'';
+  document.getElementById('ifMins').value=f.mins||'';
+  renderPreview();
+}
+/* 编辑端实时预览：和玩家端首页卡片完全同一份渲染 */
+function renderPreview(){
+  const s=SCRIPTS[curScript],el=document.getElementById('coverPreview');
+  if(!s||!el)return;
+  el.innerHTML=playerCardHTML(s,true);
+}
+function setInfo(k,v){
+  const s=SCRIPTS[curScript];if(!s)return;v=String(v||'').trim();
+  if(k==='place'||k==='theme'||k==='mins')infoOf(s)[k]=v;else s[k]=v;
+  if(k==='title')document.getElementById('edTitle').textContent='《'+(v||'未命名')+'》';
+  saveScripts();renderPreview();
+}
+const PACES={instant:'直接显示',type:'逐字浮现'};
+function setPace(v){const s=SCRIPTS[curScript];s.pace=v;saveScripts();toast('节奏：'+PACES[v]+' · 玩家端即时生效');}
+function setSeries(k,v){
+  const s=SCRIPTS[curScript];if(!s.series)s.series={};
+  /* 没填过剧本名却有卷名的老剧本：先把标题固化为剧本名，保证归组正确 */
+  const autoName=!s.series.name;
+  if(autoName&&s.title&&k!=='name')s.series.name=s.title;
+  if(k==='next')s.series.next=v.split(/[、,，]/).map(x=>x.trim()).filter(Boolean);
+  else{
+    s.series[k]=v.trim();
+    /* 剧本名 = 系列名：标题字段不再单独维护 */
+    if(k==='name'&&v.trim()){s.title=v.trim();document.getElementById('edTitle').textContent='《'+s.title+'》';}
+  }
+  if((autoName||!s.series.name)&&!s.series.vol&&!(s.series.next||[]).length)delete s.series;
+  saveScripts();renderPreview();
+}
+function setLayout(v){const s=SCRIPTS[curScript];s.layout=v;saveScripts();toast('版式：'+LAYOUTS[v]+' · 玩家端即时生效');}
+function previewCur(){
+  g.preview=true;g.scriptIds=[curScript];showCover();mode('player');
+  toast('预览中 · 草稿也能看 · 左下角可返回创作者端');
+}
+
+function openScript(i){
+  curScript=i;
+  const s=SCRIPTS[i];
+  document.getElementById('crLibrary').style.display='none';
+  document.getElementById('crEditor').style.display='block';
+  document.getElementById('edTitle').textContent='《'+s.title+'》';
+  document.getElementById('edMeta').textContent=(s.author||'')+' · '+metaOf(s)+' · '+s.status;
+  fillSelects(s);
+  renderCards();
+}
+
+function backLibrary(){
+  document.getElementById('crEditor').style.display='none';
+  document.getElementById('crLibrary').style.display='block';
+  curScript=-1;
+}
+
+function newScript(useAI){
+  let s;
+  if(useAI){
+    s={title:'钟楼下的第七封信',author:(ME&&ME.handle)||'林拾（你）',status:'草稿',layout:'three',style:'yemon',
+       meta:'悬疑 · 2 章 · 30 分钟 · 2 人',
+       desc:'AI 根据你常用的悬疑风格生成的骨架：钟楼管理员留下了六封未寄出的信，第七封没有收件人。',
+       cover:'信',
+       chapters:[
+        {title:'第一章 · 第六封信',story:'（AI 骨架 · 可修改）钟楼管理员的抽屉里有六封未寄出的信，每封收件人都不存在——除了最后一封。',
+         go:'找到钟楼入口处管理员值班亭的窗口',do:'一人读窗口贴的值班表，一人在值班表背面找隐藏的信箱编号',
+         type:'文字答案',answer:'7',hints:['值班表可以翻过来','背面是信箱排布图','缺少的那一格就是编号 7']},
+        {title:'第二章 · 收件人',story:'（AI 骨架 · 可修改）第七封信的收件人栏是空的，但信封上画着一座钟。',
+         go:'抬头找到值班亭正上方的时钟',do:'两人分别读出时针与分针的位置，换算成信箱密码',
+         type:'文字答案',answer:'1030',hints:['时针和分针各代表两位数','用 24 小时制','上午十点半：1030']}
+       ]};
+    toast('✦ AI 已生成骨架 · 可修改');
+  }else{
+    s={title:'未命名剧本',author:(ME&&ME.handle)||'林拾（你）',status:'草稿',layout:'three',style:'yemon',
+       info:{place:'',theme:'',mins:''},desc:'从一句话开始：你想让玩家在哪条街，经历怎样的故事？',
+       cover:'新',
+       chapters:[]};
+  }
+  s.id='s'+Math.random().toString(36).slice(2,8);if(!s.info)s.info={place:'',theme:'',mins:''};
+  SCRIPTS.push(s);
+  saveScripts();
+  openScript(SCRIPTS.length-1);
+}
+
+const TYPES={
+  '文字答案':'输入一个答案比对（多答案用 | 分隔）',
+  '多选答案':'多个空，每个空对应一个答案，全对才过',
+  '单选':'玩家在几个选项里点一个',
+  '多选':'玩家勾出所有正确项',
+  '开放题':'写点什么就过（信任型任务）',
+  '对话暗号':'向 NPC 说出暗语（关键词匹配）',
+  '拍照识别':'拍到指定物体',
+  '现场二维码':'扫现场二维码后输入编号',
+  '无验证':'点了就过（纯推进页）',
+};
+function escAttr(v){return esc(String(v==null?'':v)).replace(/"/g,'&quot;');}
+function answersOf(c){return String(c.answer||'').split('|').map(x=>x.trim()).filter(Boolean);}
+function renderCards(){
+  const el=document.getElementById('cards');
+  if(curScript<0){el.innerHTML='';return;}
+  const chapters=SCRIPTS[curScript].chapters;
+  if(!chapters.length){
+    el.innerHTML=`<div class="ccard" style="text-align:center;color:var(--dim);font-size:12.5px;padding:30px">
+      空剧本 · 点击下方「＋ 添加一章」写下你的第一章</div>`;
+    return;
+  }
+  el.innerHTML=chapters.map((c,i)=>{
+    const T=TYPES[c.type]?c.type:'文字答案';
+    return `<div class="ccard" data-i="${i}">
+    <div class="ch"><div class="cn">${i+1}. ${esc(c.title)}</div>
+      <button class="del" onclick="delCard(${i})">删除本章</button></div>
+    <div class="field"><label>① 标题</label><input data-k="title" value="${escAttr(c.title)}"></div>
+    <div class="field"><label>② 本章剧情</label><textarea rows="3" data-k="story" placeholder="在这里写下这一章的故事……">${esc(c.story)}</textarea></div>
+    <div class="frow">
+      <div class="field"><label>③ 去哪 · 一行一步 = 分步路线</label><textarea rows="2" data-k="go" placeholder="描述怎么走到下一站">${esc(c.go)}</textarea></div>
+      <div class="field"><label>④ 做什么</label><textarea rows="2" data-k="do" placeholder="描述玩家在现场要观察什么">${esc(c.do)}</textarea></div>
+    </div>
+    <div class="frow">
+      <div class="field"><label>⑤ 验证方式</label>
+        <select onchange="changeType(${i},this.value)">${Object.keys(TYPES).map(t=>`<option value="${t}" ${T===t?'selected':''}>${t}</option>`).join('')}</select>
+        <div class="tdesc">${TYPES[T]}</div></div>
+      <div class="field"><label>⑥ 答案</label>${answerEditor(c,i)}</div>
+    </div>
+    <div class="field"><label>⑦ 分级提示 ×3（逐级释放）</label>
+      ${[0,1,2].map(j=>`<input data-k="hints.${j}" value="${escAttr((c.hints||[])[j]||'')}" placeholder="提示 ${j+1}" style="margin-bottom:6px">`).join('')}</div>
+    <div class="field"><label>⑧ 可选支线（不验证，用、分隔）</label><input data-k="side" value="${escAttr((c.side||[]).join('、'))}" placeholder="例如：书店、怪猫商店"></div>
+    <div class="field"><label>⑨ 章节配图</label>${imgEditor(c,i)}</div>
+    <div class="field"><label>⑩ 解开后的话（验证通过后的叙事）</label><input data-k="ok" value="${escAttr(c.ok||'')}" placeholder="例：暗格弹开，第二封信躺在里面"></div>
+  </div>`}).join('');
+}
+function answerEditor(c,i){
+  const t=c.type;
+  if(t==='多选答案'){
+    const a=(c.answers&&c.answers.length)?c.answers:[''];
+    return a.map((v,j)=>`<input data-k="answers.${j}" value="${escAttr(v)}" placeholder="第 ${j+1} 个空的答案" style="margin-bottom:6px">`).join('')+
+      `<div class="mini-btns"><button class="btn ghost sml" onclick="addArr(${i},'answers',1)">＋ 加一个答案</button>${a.length>1?`<button class="btn ghost sml" onclick="addArr(${i},'answers',-1)">－ 去掉最后</button>`:''}</div>`;
+  }
+  if(t==='单选'||t==='多选'){
+    const o=(c.opts&&c.opts.length)?c.opts:[''];
+    const correct=answersOf(c);
+    return `<div class="opt-rows">${o.map((v,j)=>`<div class="opt-row">
+        <input type="${t==='多选'?'checkbox':'radio'}" name="cr${i}" ${correct.includes(String(v).trim())&&String(v).trim()?'checked':''} onchange="setCorrect(${i},${j},this.checked)" title="标为正确项">
+        <input data-k="opts.${j}" value="${escAttr(v)}" placeholder="选项 ${j+1}">
+      </div>`).join('')}</div>
+      <div class="mini-btns"><button class="btn ghost sml" onclick="addArr(${i},'opts',1)">＋ 加一个选项</button>${o.length>1?`<button class="btn ghost sml" onclick="addArr(${i},'opts',-1)">－ 去掉最后</button>`:''}</div>
+      <div class="tdesc">${t==='多选'?'勾选所有正确项':'点选唯一正确项'}</div>`;
+  }
+  if(t==='开放题')return `<input data-k="answer" value="${escAttr(c.answer||'')}" placeholder="想问玩家的话（选填）"><div class="tdesc">写什么都过 · 这句话会显示在输入框上方</div>`;
+  if(t==='无验证')return `<div class="tdesc">这一类型不需要答案</div>`;
+  const ph={'文字答案':'多答案用 | 分隔','对话暗号':'暗语（关键词）','拍照识别':'要拍的目标','现场二维码':'二维码下方编号（可选）'}[t]||'';
+  return `<input data-k="answer" value="${escAttr(c.answer||'')}" placeholder="${ph}">`;
+}
+function changeType(i,t){
+  const c=SCRIPTS[curScript].chapters[i];c.type=t;
+  if((t==='单选'||t==='多选')&&!(c.opts&&c.opts.length))c.opts=['','',''];
+  if(t==='多选答案'&&!(c.answers&&c.answers.length))c.answers=['',''];
+  saveScripts();renderCards();
+}
+function addArr(i,k,d){
+  const c=SCRIPTS[curScript].chapters[i];c[k]=c[k]||[];
+  if(d>0)c[k].push('');else if(c[k].length>1)c[k].pop();
+  saveScripts();renderCards();
+}
+function setCorrect(i,j,on){
+  const c=SCRIPTS[curScript].chapters[i],v=String(c.opts[j]||'').trim();
+  const set=new Set(answersOf(c));
+  if(on){if(v)set.add(v);}else set.delete(v);
+  c.answer=[...set].join('|');saveScripts();
+}
+function delCard(i){
+  if(!confirm('删除第 '+(i+1)+' 章？'))return;
+  SCRIPTS[curScript].chapters.splice(i,1);saveScripts();renderCards();
+}
+function imgEditor(c,i){
+  const has=!!c.img,isSvg=has&&String(c.img).trim().startsWith('<svg');
+  return `<div class="imgbox">
+    ${has?(isSvg?`<div class="thumb svg">${c.img}</div>`:`<img class="thumb" src="${c.img}">`):`<div class="thumb ph">尚未添加图片</div>`}
+    <div class="img-btns">
+      <button class="btn ghost sml" onclick="document.getElementById('file${i}').click()">📷 ${has?'更换图片':'从相册选择 / 拍照'}</button>
+      ${has?`<button class="btn ghost sml" onclick="setImg(${i},'')">移除</button>`:''}
+      <input type="file" id="file${i}" accept="image/*" style="display:none" onchange="onImgPick(${i},this)">
+    </div>
+    <div class="tdesc">手机上会直接调起相册或相机；图片自动压缩到 900px 宽保存</div>
+  </div>`;
+}
+function onImgPick(i,inp){
+  const f=inp.files&&inp.files[0];if(!f)return;
+  compressImage(f,d=>setImg(i,d));
+}
+function setImg(i,d){const c=SCRIPTS[curScript].chapters[i];c.img=d;saveScripts();renderCards();}
+function compressImage(file,cb){
+  const rd=new FileReader();
+  rd.onload=e=>{const img=new Image();
+    img.onload=()=>{const M=900;let w=img.width,h=img.height;if(w>M){h=Math.round(h*M/w);w=M;}
+      const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(img,0,0,w,h);
+      cb(cv.toDataURL('image/jpeg',.82));};
+    img.onerror=()=>toast('这张图片读不出来');img.src=e.target.result;};
+  rd.readAsDataURL(file);
+}
+/* 卡片内所有输入实时写入数据并保存 */
+document.getElementById('cards').addEventListener('input',e=>{
+  const k=e.target.dataset.k;if(!k||curScript<0)return;
+  const card=e.target.closest('.ccard');if(!card)return;
+  const i=+card.dataset.i,c=SCRIPTS[curScript].chapters[i];
+  if(k==='side'){c.side=e.target.value.split(/[、,，]/).map(x=>x.trim()).filter(Boolean);}
+  else{
+    if(k.startsWith('opts.')){
+      const j=+k.split('.')[1],old=String(c.opts[j]||'').trim(),nw=e.target.value.trim();
+      const set=answersOf(c);
+      if(old&&set.includes(old)){set.splice(set.indexOf(old),1);if(nw)set.push(nw);c.answer=set.join('|');}
+    }
+    const ks=k.split('.');let o=c;for(let x=0;x<ks.length-1;x++){if(o[ks[x]]==null)o[ks[x]]={};o=o[ks[x]];}
+    o[ks[ks.length-1]]=e.target.value;
+  }
+  if(k==='title'){const cn=card.querySelector('.cn');if(cn)cn.textContent=(i+1)+'. '+e.target.value;}
+  saveScripts();
+});
+
+function addCard(){
+  SCRIPTS[curScript].chapters.push({title:'新章节 · 未命名',story:'',
+    go:'',do:'',type:'文字答案',answer:'',hints:['','',''],duo:{a:'',b:''},side:[],img:'',ok:''});
+  saveScripts();renderCards();toast('已添加章节');
+}
+
+function publish(){
+  const i=curScript,s=SCRIPTS[i];
+  if(!s.chapters.length){toast('至少要有一章才能发布');return;}
+  s.status='已发布';
+  saveScripts();
+  backLibrary();renderLibrary();
+  const card=document.querySelector('#scriptGrid .scard[data-id="'+i+'"]');
+  if(card){card.style.outline='2px solid var(--gold)';setTimeout(()=>card.style.outline='',2500);}
+  toast('✓ 《'+s.title+'》已发布 · 玩家端已同步');
+}
+/* ===== 本地数据层：两端共用同一份剧本库（同源 localStorage） ===== */
+const STORE_KEY='cm_scripts_v1';
+function saveScripts(){try{localStorage.setItem(STORE_KEY,JSON.stringify(SCRIPTS));}catch(e){} cloudPush();}
+function loadScripts(){
+  try{const d=JSON.parse(localStorage.getItem(STORE_KEY));
+    if(Array.isArray(d)&&d.length&&d[0].title!==undefined)return d;}catch(e){}
+  return null;
+}
+const GONE_KEY='cm_gone_v1';
+function goneList(){try{return JSON.parse(localStorage.getItem(GONE_KEY))||[];}catch(e){return [];}}
+function markGone(title){
+  if(!DEFAULT_TITLES.has(title))return;
+  const g=new Set(goneList());g.add(title);
+  try{localStorage.setItem(GONE_KEY,JSON.stringify([...g]));}catch(e){}
+}
+function resetData(){
+  try{localStorage.removeItem(STORE_KEY);localStorage.removeItem(GONE_KEY);}catch(e){}
+  SCRIPTS=JSON.parse(JSON.stringify(SEED_SCRIPTS));
+  cloudPush(true);
+  setTimeout(()=>location.reload(),700);
+}
+
+/* ===== 初始化 ===== */
+function initPlayer(){
+  comboSel=[];
+  document.getElementById('flash').classList.remove('show');
+  renderHome();
+  applyStyle('');
+  document.getElementById('scrHome').style.display='block';
+  document.getElementById('scrCover').style.display='none';
+  document.getElementById('scrFlow').style.display='none';
+}
+/* ===== 云端同步：同一份剧本库，任何设备打开都是最新 =====
+   GET  /api/scripts → {scripts,gone,v}      POST /api/scripts ← {scripts,gone}
+   本地 localStorage 仍是离线缓存：云端不通时用本地；云端为空而本地有数据时自动上传 */
+const CLOUD='/api/scripts'+(location.search?'?'+location.search.slice(1):'');
+let cloudV=null,cloudBusy=false,cloudTimer=null,cloudFail=0,cloudTried=false;
+function mergeSeed(){
+  /* 把新加入的默认剧本补进去（按标题判重），老用户 / 旧云端数据也能看到 */
+  const have=new Set(SCRIPTS.map(x=>x.title)),gone=new Set(goneList());let added=0;
+  SEED_SCRIPTS.forEach(x=>{if(!have.has(x.title)&&!gone.has(x.title)){SCRIPTS.push(JSON.parse(JSON.stringify(x)));added++;}});
+  return added;
+}
+function refreshViews(){
+  const home=document.getElementById('scrHome');
+  if(home&&home.style.display!=='none'&&!document.querySelector('.tw-skip')){initPlayer();return;}
+  if(APP_MODE!=='player'&&typeof renderLibrary==='function'){
+    const lib=document.getElementById('crLibrary'),tr=document.getElementById('crTrash');
+    if(lib&&lib.style.display!=='none')renderLibrary();
+    if(tr&&tr.style.display!=='none')renderTrash();
+  }
+}
+function creatorBusy(){return APP_MODE!=='player'&&typeof curScript!=='undefined'&&curScript>=0;}
+function cloudPull(){
+  if(cloudBusy)return;
+  fetch(CLOUD).then(r=>r.json()).then(d=>{
+    if(!d||!Array.isArray(d.scripts))return;
+    cloudTried=true;
+    if(cloudV!==null&&d.v===cloudV)return;          /* 版本没变 */
+    cloudV=d.v;
+    if(!d.scripts.length&&SCRIPTS.length){cloudPush(true);return;}   /* 云端是空的 → 把本地推上去 */
+    SCRIPTS=d.scripts;
+    if(Array.isArray(d.gone)){try{localStorage.setItem(GONE_KEY,JSON.stringify(d.gone));}catch(e){}}
+    const added=mergeSeed();SCRIPTS.forEach(infoOf);if(ensureIds())cloudPush();
+    try{localStorage.setItem(STORE_KEY,JSON.stringify(SCRIPTS));}catch(e){}
+    if(added)cloudPush();
+    refreshViews();
+  }).catch(()=>{});
+}
+function cloudPush(now){
+  clearTimeout(cloudTimer);
+  if(!now){cloudTimer=setTimeout(()=>cloudPush(true),600);return;}
+  if(cloudBusy){cloudTimer=setTimeout(()=>cloudPush(true),400);return;}
+  cloudBusy=true;
+  fetch(CLOUD,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scripts:SCRIPTS,gone:goneList()})})
+    .then(r=>r.json().then(d=>({status:r.status,body:d})))
+    .then(({status,body})=>{
+      cloudFail=0;
+      if(status===401){
+        /* 没有创作者权限（玩家会话 / 会话过期）：玩家端静默；创作者端弹回密码门 */
+        const cm=document.getElementById('creatorMode');
+        if(cm&&cm.style.display!=='none'){ME=null;renderMe();showGate('creator');}
+        return;
+      }
+      if(body&&body.v!=null)cloudV=body.v;
+    })
+    .catch(()=>{cloudFail++;if(cloudFail===1)toast('云端同步失败 · 已保存在本机');})
+    .finally(()=>cloudBusy=false);
+}
+(function(){
+  const st=loadScripts();
+  if(st){SCRIPTS=st;mergeSeed();}
+  SCRIPTS.forEach(infoOf);ensureIds();
+  try{localStorage.setItem(STORE_KEY,JSON.stringify(SCRIPTS));}catch(e){}
+  cloudPull();
+  /* 轮询：玩家端始终拉；创作者端编辑中不拉（避免索引错位） */
+  setInterval(()=>{if(!creatorBusy())cloudPull();},8000);
+})();
+initPlayer();
+parseHash();
+window.addEventListener('storage',e=>{
+  if(e.key!==STORE_KEY&&e.key!==GONE_KEY)return;
+  if(e.key===GONE_KEY)return;
+  try{const d=JSON.parse(e.newValue);if(!Array.isArray(d))return;SCRIPTS=d;}catch(err){return;}
+  /* 同一浏览器另一标签改动（玩家端剧本库页 / 创作者端剧本库页）实时刷新；正在游戏中不打扰 */
+  if(creatorBusy())return;
+  refreshViews();
+});
+/* 跨过 900px 断点时，按当前所在页面重排一次 */
+let _desk=isDesk();
+window.addEventListener('resize',()=>{
+  if(isDesk()===_desk)return;_desk=isDesk();
+  const home=document.getElementById('scrHome'),cover=document.getElementById('scrCover'),flow=document.getElementById('scrFlow');
+  if(home.style.display!=='none')renderHome();
+  else if(cover.style.display!=='none')showCover();
+  else if(flow.style.display!=='none'&&g.chapters.length){flow.querySelector('.ending')?ending():render();}
+});
+if(APP_MODE!=='both'){
+  document.querySelector('.tabs').style.display='none';
+  if(APP_MODE==='creator'){mode('creator');}
+  else requirePlayer();                 /* 玩家必须登录才能玩 */
+}
+const _wantCreatorTab=APP_MODE==='both'&&new URLSearchParams(location.search).get('tab')==='creator';
+if(_wantCreatorTab)mode('creator');else if(APP_MODE==='both')requirePlayer();
+
+/* toast */
+let tt=null;
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');
+  clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2300);}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+</script>
+</body>
+</html>

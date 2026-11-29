@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>城市谜旅 · 产品交互原型</title>
+<style>
+  :root{
+    --bg:#0d0b09; --panel:#171310; --panel2:#1f1a14; --line:#2e2620;
+    --gold:#d4a24e; --gold-bright:#f0c078; --gold-dim:#8a6a35;
+    --text:#e8e0d0; --text-dim:#9a8f7d; --green:#7fb069; --red:#c0564f;
+    --shadow:0 20px 60px rgba(0,0,0,.6);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:var(--bg); color:var(--text); min-height:100vh;
+    font-family:"PingFang SC","Microsoft YaHei",-apple-system,sans-serif;
+    background-image:radial-gradient(ellipse 80% 50% at 50% -10%, rgba(212,162,78,.08), transparent);
+  }
+
+  /* ============ 顶部 ============ */
+  header{
+    position:sticky; top:0; z-index:50; backdrop-filter:blur(10px);
+    background:rgba(13,11,9,.85); border-bottom:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; gap:14px;
+    padding:14px 16px; flex-wrap:wrap;
+  }
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:2px}
+  .logo .mark{width:26px;height:26px;border:2px solid var(--gold);transform:rotate(45deg);display:flex;align-items:center;justify-content:center}
+  .logo .mark span{transform:rotate(-45deg);font-size:13px;color:var(--gold)}
+  .tabs{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:4px}
+  .tabs button{
+    border:none;background:transparent;color:var(--text-dim);padding:7px 18px;border-radius:99px;
+    cursor:pointer;font-size:13px;transition:.25s;
+  }
+  .tabs button.active{background:var(--gold);color:#1a1206;font-weight:600}
+  .tabs button:not(.active):hover{color:var(--text)}
+
+  .stage{max-width:1180px;margin:0 auto;padding:28px 18px 60px}
+
+  .mode-title{text-align:center;margin-bottom:6px;font-size:22px;font-weight:700;letter-spacing:1px}
+  .mode-sub{text-align:center;color:var(--text-dim);font-size:13px;margin-bottom:26px;line-height:1.7}
+
+  /* ============ 手机框 ============ */
+  .phone-wrap{display:flex;justify-content:center}
+  .phone{
+    width:392px;height:812px;border-radius:44px;border:10px solid #241f1a;
+    background:#0a0806;box-shadow:var(--shadow);overflow:hidden;position:relative;
+    display:flex;flex-direction:column;
+  }
+  .phone::before{
+    content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);
+    width:150px;height:26px;background:#241f1a;border-radius:0 0 18px 18px;z-index:60;
+  }
+  .screen{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;scrollbar-width:none}
+  .screen::-webkit-scrollbar{display:none}
+
+  /* ============ 封面 ============ */
+  .cover{
+    height:100%;display:flex;flex-direction:column;justify-content:flex-end;
+    padding:30px 26px 44px;position:relative;
+    background:
+      radial-gradient(ellipse 90% 60% at 70% 20%, rgba(212,162,78,.25), transparent),
+      linear-gradient(180deg, #12100c 0%, #0a0806 100%);
+  }
+  .cover .badge{
+    align-self:flex-start;font-size:11px;letter-spacing:3px;color:var(--gold);
+    border:1px solid var(--gold-dim);padding:5px 12px;border-radius:3px;margin-bottom:18px;
+  }
+  .cover h1{font-size:40px;line-height:1.25;font-weight:800;letter-spacing:2px;margin-bottom:14px}
+  .cover h1 em{font-style:normal;color:var(--gold)}
+  .cover .desc{color:var(--text-dim);font-size:13.5px;line-height:1.9;margin-bottom:22px}
+  .cover .meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px}
+  .cover .meta span{font-size:11.5px;color:var(--text-dim);border:1px solid var(--line);padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.02)}
+  .btn-gold{
+    display:block;width:100%;border:none;cursor:pointer;
+    background:linear-gradient(135deg,var(--gold-bright),var(--gold));
+    color:#1a1206;font-size:16px;font-weight:700;letter-spacing:4px;
+    padding:16px;border-radius:12px;transition:.2s;box-shadow:0 8px 24px rgba(212,162,78,.25);
+  }
+  .btn-gold:hover{transform:translateY(-2px)}
+  .cover .foot{margin-top:14px;text-align:center;font-size:11px;color:var(--text-dim)}
+  .moon{position:absolute;top:90px;right:52px;width:70px;height:70px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%, #f5deb3, #c9a05e);opacity:.9;
+    box-shadow:0 0 60px rgba(245,222,179,.4)}
+  .cover .stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.5;animation:tw 3s infinite}
+  @keyframes tw{50%{opacity:.1}}
+
+  /* ============ 地图页 ============ */
+  .map-page{padding:18px 16px 30px;height:100%;display:flex;flex-direction:column}
+  .pg-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+  .pg-head .t{font-size:17px;font-weight:700;letter-spacing:1px}
+  .pg-head .st{font-size:11px;color:var(--text-dim)}
+  .map-box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:10px;flex:1;position:relative;overflow:hidden}
+  .map-box svg{width:100%;height:100%}
+  .node{cursor:pointer}
+  .node .ring{transition:.3s}
+  .node.current .ring{animation:pulse 1.8s infinite}
+  @keyframes pulse{0%{stroke-opacity:.9;stroke-width:2}50%{stroke-opacity:.2;stroke-width:5}100%{stroke-opacity:.9;stroke-width:2}}
+  .map-foot{margin-top:14px}
+  .task-card{
+    background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--gold);
+    border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;
+  }
+  .task-card .tt{font-size:13px;color:var(--text-dim);margin-bottom:3px}
+  .task-card .td{font-size:14.5px;line-height:1.5}
+  .btn-sm{
+    border:none;cursor:pointer;background:var(--gold);color:#1a1206;font-weight:600;
+    padding:9px 18px;border-radius:9px;font-size:13px;white-space:nowrap;transition:.2s;
+  }
+  .btn-sm:hover{background:var(--gold-bright)}
+  .btn-sm.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold-dim)}
+  .frag-row{display:flex;gap:8px;margin-top:14px}
+  .frag{flex:1;height:8px;border-radius:4px;background:var(--line);transition:.4s}
+  .frag.on{background:var(--gold);box-shadow:0 0 10px rgba(212,162,78,.5)}
+  .frag-label{font-size:11px;color:var(--text-dim);text-align:center;margin-top:6px;letter-spacing:1px}
+
+  /* ============ 章节页 ============ */
+  .chapter{padding:0 0 30px;min-height:100%;display:flex;flex-direction:column}
+  .ch-head{
+    padding:44px 22px 16px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,rgba(212,162,78,.07),transparent);
+  }
+  .ch-eyebrow{font-size:11px;letter-spacing:4px;color:var(--gold);margin-bottom:8px}
+  .ch-title{font-size:21px;font-weight:800;letter-spacing:1px}
+  .ch-body{padding:20px 22px;flex:1;display:flex;flex-direction:column;gap:16px}
+  .narr{font-size:14.5px;line-height:2;color:var(--text)}
+  .narr em{color:var(--gold-bright);font-style:normal}
+  .clue-card{
+    background:linear-gradient(135deg,#231c13,#171310);border:1px solid #3a2f1f;
+    border-radius:14px;padding:16px 18px;position:relative;
+  }
+  .clue-card::before{
+    content:"线索 · EVIDENCE";position:absolute;top:-9px;left:14px;background:var(--bg);
+    padding:0 8px;font-size:10px;letter-spacing:2px;color:var(--gold);
+  }
+  .clue-card .cd{font-size:13px;line-height:1.9;color:var(--text-dim)}
+  .clue-card .cd b{color:var(--text)}
+  .action-tip{
+    display:flex;gap:10px;align-items:flex-start;background:rgba(212,162,78,.06);
+    border:1px dashed var(--gold-dim);border-radius:12px;padding:12px 14px;
+  }
+  .action-tip .ic{font-size:16px}
+  .action-tip .tx{font-size:12.5px;line-height:1.7;color:var(--text-dim)}
+  .action-tip .tx b{color:var(--gold-bright)}
+
+  .answer-area{display:flex;gap:10px;margin-top:2px}
+  .answer-area input{
+    flex:1;background:var(--panel);border:1px solid var(--line);color:var(--text);
+    font-size:17px;letter-spacing:4px;padding:13px 16px;border-radius:11px;outline:none;text-align:center;
+    transition:.2s;
+  }
+  .answer-area input:focus{border-color:var(--gold-dim)}
+  .btn-check{
+    border:none;cursor:pointer;background:var(--gold);color:#1a1206;font-weight:700;
+    padding:0 20px;border-radius:11px;font-size:14px;transition:.2s;
+  }
+  .btn-check:hover{background:var(--gold-bright)}
+  .hint-bar{margin-top:4px;display:flex;justify-content:space-between;align-items:center}
+  .hint-btn{
+    border:none;background:transparent;color:var(--gold-dim);cursor:pointer;font-size:12px;
+    padding:6px 0;transition:.2s;
+  }
+  .hint-btn:hover{color:var(--gold)}
+  .hint-content{font-size:12.5px;line-height:1.8;color:var(--text-dim);background:var(--panel);
+    border-radius:10px;padding:10px 14px;margin-top:8px;display:none}
+  .hint-content.show{display:block;animation:fadeUp .3s}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+  .err-tip{font-size:12px;color:var(--red);margin-top:8px;display:none}
+  .err-tip.show{display:block;animation:shake .4s}
+  @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+  .success-flash{
+    position:fixed;inset:0;z-index:99;display:none;align-items:center;justify-content:center;
+    background:rgba(10,8,6,.92);backdrop-filter:blur(4px);
+  }
+  .success-flash.show{display:flex;animation:fadeUp .3s}
+  .sf-card{text-align:center;padding:30px}
+  .sf-card .ic{font-size:44px;margin-bottom:14px}
+  .sf-card h3{font-size:20px;color:var(--gold-bright);letter-spacing:2px;margin-bottom:10px}
+  .sf-card p{font-size:13px;color:var(--text-dim);line-height:1.8}
+  .sf-card button{margin-top:20px}
+
+  /* ============ NPC 对话 ============ */
+  .chat-wrap{flex:1;display:flex;flex-direction:column;min-height:330px}
+  .chat-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:4px 0 10px;scrollbar-width:none}
+  .chat-list::-webkit-scrollbar{display:none}
+  .msg{max-width:82%;padding:11px 14px;border-radius:14px;font-size:13.5px;line-height:1.8}
+  .msg.npc{align-self:flex-start;background:var(--panel2);border:1px solid var(--line);border-bottom-left-radius:4px}
+  .msg.me{align-self:flex-end;background:linear-gradient(135deg,#3d2f18,#2c2210);border:1px solid var(--gold-dim);border-bottom-right-radius:4px}
+  .msg .who{font-size:10px;color:var(--gold-dim);letter-spacing:1px;margin-bottom:4px}
+  .chat-input{display:flex;gap:9px;padding-top:10px}
+  .chat-input input{
+    flex:1;background:var(--panel);border:1px solid var(--line);color:var(--text);
+    font-size:14px;padding:12px 15px;border-radius:11px;outline:none;
+  }
+  .chat-input input:focus{border-color:var(--gold-dim)}
+
+  /* ============ 拍照谜题 ============ */
+  .photo-grid{display:flex;gap:10px;justify-content:center}
+  .photo-opt{
+    width:105px;cursor:pointer;border-radius:12px;overflow:hidden;border:2px solid var(--line);
+    background:var(--panel);transition:.2s;position:relative;
+  }
+  .photo-opt:hover{border-color:var(--gold-dim);transform:translateY(-3px)}
+  .photo-opt .ph{height:78px;display:flex;align-items:center;justify-content:center}
+  .photo-opt .pl{font-size:10.5px;color:var(--text-dim);text-align:center;padding:7px 4px;letter-spacing:1px}
+  .photo-opt.wrong{animation:shake .4s;border-color:var(--red)}
+  .photo-opt.right{border-color:var(--gold);box-shadow:0 0 18px rgba(212,162,78,.4)}
+
+  /* ============ 结局页 ============ */
+  .ending{min-height:100%;padding:50px 24px 40px;display:flex;flex-direction:column;
+    background:radial-gradient(ellipse 100% 60% at 50% 0%, rgba(212,162,78,.18), transparent),#0a0806;}
+  .ending h2{text-align:center;font-size:24px;letter-spacing:6px;color:var(--gold-bright);margin-bottom:6px}
+  .ending .sub{text-align:center;font-size:11px;color:var(--text-dim);letter-spacing:3px;margin-bottom:26px}
+  .mem-card{
+    background:linear-gradient(160deg,#2a2113,#171310 60%);border:1px solid var(--gold-dim);
+    border-radius:18px;padding:26px 22px;position:relative;overflow:hidden;
+  }
+  .mem-card::after{content:"";position:absolute;inset:0;background:
+    radial-gradient(circle at 85% 10%,rgba(240,192,120,.15),transparent 40%);pointer-events:none}
+  .mem-card .seal{
+    width:64px;height:64px;margin:0 auto 14px;border:2px solid var(--gold);border-radius:50%;
+    display:flex;align-items:center;justify-content:center;transform:rotate(-12deg);
+    font-size:22px;color:var(--gold);box-shadow:0 0 20px rgba(212,162,78,.3)
+  }
+  .mem-card h3{text-align:center;font-size:18px;color:var(--gold-bright);letter-spacing:2px;margin-bottom:16px}
+  .mem-card .story{font-size:12.5px;line-height:2.1;color:var(--text-dim);text-align:justify}
+  .mem-card .story b{color:var(--text)}
+  .mem-stats{display:flex;gap:8px;margin:22px 0}
+  .ms{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 6px;text-align:center}
+  .ms .v{font-size:17px;font-weight:700;color:var(--gold-bright)}
+  .ms .k{font-size:10px;color:var(--text-dim);margin-top:4px;letter-spacing:1px}
+  .ending .foot-note{text-align:center;font-size:11px;color:var(--text-dim);margin-top:14px;line-height:1.8}
+
+  /* ============ Toast ============ */
+  .toast{
+    position:fixed;top:70px;left:50%;transform:translateX(-50%) translateY(-16px);
+    background:var(--panel2);border:1px solid var(--gold-dim);color:var(--text);
+    font-size:13px;padding:11px 22px;border-radius:99px;z-index:200;opacity:0;
+    transition:.35s;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.5);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* ============ 创作者端 ============ */
+  .creator{display:grid;grid-template-columns:1.15fr 1fr 0.95fr;gap:14px;align-items:stretch}
+  @media(max-width:1020px){.creator{grid-template-columns:1fr 1fr}.creator .ai-panel{grid-column:1/-1}}
+  @media(max-width:700px){.creator{grid-template-columns:1fr}}
+  .cr-panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;overflow:hidden}
+  .cr-head{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  .cr-head .t{font-size:14px;font-weight:700;letter-spacing:1px}
+  .cr-head .s{font-size:10.5px;color:var(--text-dim)}
+  .cr-body{flex:1;padding:14px;overflow-y:auto;scrollbar-width:none}
+  .cr-body::-webkit-scrollbar{display:none}
+  .cr-map{position:relative;height:340px;background:
+    radial-gradient(ellipse 60% 50% at 50% 40%,rgba(212,162,78,.05),transparent),#131009}
+  .cr-map svg{width:100%;height:100%}
+  .cr-map .plus{position:absolute;top:12px;right:12px;background:var(--gold);color:#1a1206;
+    border:none;border-radius:8px;padding:6px 12px;font-size:11.5px;cursor:pointer;font-weight:600}
+  .map-hint{position:absolute;bottom:12px;left:12px;font-size:10.5px;color:var(--text-dim);
+    background:rgba(13,11,9,.8);padding:5px 10px;border-radius:6px}
+  .node-li{
+    border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;
+    background:var(--panel2);transition:.2s;cursor:pointer;
+  }
+  .node-li:hover{border-color:var(--gold-dim)}
+  .node-li.sel{border-color:var(--gold);background:#241d12}
+  .node-li .nh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .node-li .nn{font-size:13px;font-weight:700}
+  .node-li .nt{font-size:10px;color:var(--gold);border:1px solid var(--gold-dim);padding:2px 8px;border-radius:99px}
+  .node-li .ns{font-size:11.5px;color:var(--text-dim);line-height:1.7;
+    overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .node-li .na{font-size:10.5px;color:var(--green);margin-top:6px}
+  .ai-panel .cr-body{display:flex;flex-direction:column;gap:12px}
+  .ai-input{background:var(--panel2);border:1px solid var(--line);border-radius:11px;
+    color:var(--text);font-size:12.5px;padding:12px;resize:none;height:74px;outline:none;line-height:1.7;font-family:inherit}
+  .ai-input:focus{border-color:var(--gold-dim)}
+  .ai-out{
+    flex:1;background:#0f0c08;border:1px solid var(--line);border-radius:11px;padding:13px;
+    font-size:12px;line-height:2;color:var(--text-dim);overflow-y:auto;white-space:pre-wrap;scrollbar-width:none;
+  }
+  .ai-out::-webkit-scrollbar{display:none}
+  .ai-out .gen{color:var(--gold-bright)}
+  .ai-cursor{display:inline-block;width:7px;height:14px;background:var(--gold);animation:blink 1s infinite;vertical-align:-2px}
+  @keyframes blink{50%{opacity:0}}
+  .cr-actions{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line)}
+  .btn-line{
+    flex:1;border:1px solid var(--gold-dim);background:transparent;color:var(--gold);
+    border-radius:9px;padding:10px;font-size:12.5px;cursor:pointer;font-weight:600;transition:.2s;font-family:inherit;
+  }
+  .btn-line:hover{background:rgba(212,162,78,.1)}
+  .btn-line.solid{background:var(--gold);color:#1a1206;border-color:var(--gold)}
+  .btn-line.solid:hover{background:var(--gold-bright)}
+
+  .side-note{
+    max-width:760px;margin:30px auto 0;padding:16px 20px;border:1px dashed var(--line);
+    border-radius:14px;font-size:12px;color:var(--text-dim);line-height:2;
+  }
+  .side-note b{color:var(--gold)}
+
+  .legend{display:flex;justify-content:center;gap:20px;margin-bottom:22px;flex-wrap:wrap}
+  .legend span{font-size:11.5px;color:var(--text-dim);display:flex;align-items:center;gap:6px}
+  .legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><div class="mark"><span>谜</span></div>城市谜旅</div>
+  <div class="tabs">
+    <button id="tabPlayer" class="active" onclick="switchMode('player')">玩家端</button>
+    <button id="tabCreator" onclick="switchMode('creator')">创作者端</button>
+  </div>
+</header>
+
+<div class="stage">
+
+  <!-- ================= 玩家端 ================= -->
+  <section id="playerMode">
+    <div class="mode-title">玩家端 · 完整体验流程</div>
+    <div class="mode-sub">剧本《长夜信使》· 梧桐老街 · 3 个关卡 · 可完整玩通<br>
+    体验要点：手机只是推进器——每个谜题都需要你「观察周围」，卡住时用分级提示，不许失败</div>
+
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="screen" id="screen">
+
+          <!-- 封面 -->
+          <div class="cover" id="scr-cover">
+            <div class="moon"></div>
+            <div class="stars">
+              <i style="top:120px;left:60px"></i><i style="top:200px;left:40px;animation-delay:.7s"></i>
+              <i style="top:80px;left:150px;animation-delay:1.2s"></i><i style="top:250px;right:120px;animation-delay:.4s"></i>
+            </div>
+            <div class="badge">城 市 谜 旅 · 第 一 幕</div>
+            <h1>长夜<em>信使</em></h1>
+            <div class="desc">
+              四十年前的雨夜，邮差顾长风送出了最后一封信，随后消失在梧桐老街的浓雾里。
+              今晚，那只刻着年份的老邮筒，重新响了一声铜铃。
+              ——你收到的这封信，是写给你的。
+            </div>
+            <div class="meta">
+              <span>⏱ 45–60 分钟</span><span>👥 2–4 人协作</span><span>🧩 悬疑 · 观察</span><span>📍 梧桐老街</span>
+            </div>
+            <button class="btn-gold" onclick="startGame()">开 始 探 索</button>
+            <div class="foot">提示：谜题答案都藏在你身边，不在这块屏幕里</div>
+          </div>
+
+          <!-- 地图 -->
+          <div class="map-page" id="scr-map" style="display:none">
+            <div class="pg-head">
+              <div class="t">梧桐老街</div>
+              <div class="st" id="timer">00:00</div>
+            </div>
+            <div class="map-box">
+              <svg viewBox="0 0 340 430" id="mapSvg">
+                <!-- 街区底图 -->
+                <rect x="0" y="0" width="340" height="430" fill="#131009"/>
+                <path d="M40 30 Q60 200 45 400" stroke="#2e2620" stroke-width="14" fill="none" stroke-linecap="round"/>
+                <path d="M40 30 L300 60" stroke="#2e2620" stroke-width="11" fill="none"/>
+                <path d="M45 400 L310 380" stroke="#2e2620" stroke-width="11" fill="none"/>
+                <path d="M180 75 Q190 200 200 360" stroke="#2e2620" stroke-width="10" fill="none"/>
+                <path d="M40 200 L175 190" stroke="#241f1a" stroke-width="9" fill="none"/>
+                <path d="M200 250 L310 240" stroke="#241f1a" stroke-width="9" fill="none"/>
+                <!-- 装饰: 建筑 -->
+                <rect x="70" y="40" width="34" height="26" rx="3" fill="#1c1710" stroke="#2e2620"/>
+                <rect x="230" y="90" width="40" height="30" rx="3" fill="#1c1710" stroke="#2e2620"/>
+                <rect x="90" y="300" width="30" height="34" rx="3" fill="#1c1710" stroke="#2e2620"/>
+                <rect x="250" y="320" width="36" height="26" rx="3" fill="#1c1710" stroke="#2e2620"/>
+                <circle cx="120" cy="120" r="7" fill="#1c1710" stroke="#3a2f1f"/>
+                <text x="300" y="52" fill="#4a3f2f" font-size="9" text-anchor="middle">钟楼</text>
+                <text x="75" y="330" fill="#4a3f2f" font-size="9">钟表店</text>
+                <text x="55" y="180" fill="#4a3f2f" font-size="9">邮局旧址</text>
+                <text x="215" y="130" fill="#4a3f2f" font-size="9">灯笼巷</text>
+                <!-- 路线 -->
+                <path id="routePath" d="M95 175 L155 120 L205 118 L262 318 L95 175" fill="none" stroke="#8a6a35" stroke-width="1.5" stroke-dasharray="4 5" opacity=".5"/>
+                <g id="mapNodes"></g>
+              </svg>
+            </div>
+            <div class="frag-row" id="fragRow">
+              <div class="frag" id="frag0"></div><div class="frag" id="frag1"></div><div class="frag" id="frag2"></div>
+            </div>
+            <div class="frag-label">信使的线索碎片</div>
+            <div class="map-foot">
+              <div class="task-card" id="taskCard">
+                <div>
+                  <div class="tt" id="tcT">当前目标</div>
+                  <div class="td" id="tcD">—</div>
+                </div>
+                <button class="btn-sm" id="tcBtn" onclick="openChapter()">前往</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 章节容器（JS 填充） -->
+          <div id="scr-chapter" style="display:none"></div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 创作者端 ================= -->
+  <section id="creatorMode" style="display:none">
+    <div class="mode-title">创作者端 · 剧本编辑器</div>
+    <div class="mode-sub">
+      体验要点：「只负责内容，不负责技术」——点击地图打点创建节点，节点自动串联成剧情线<br>
+      试试右下角的 AI 剧本助手：一句话生成完整剧本骨架，微调后一键发布
+    </div>
+
+    <div class="creator">
+      <!-- 地图 -->
+      <div class="cr-panel">
+        <div class="cr-head">
+          <div><div class="t">路线地图</div></div>
+          <div class="s" id="nodeCount">4 个节点</div>
+        </div>
+        <div class="cr-body cr-map" style="padding:0">
+          <svg viewBox="0 0 340 340" id="crMapSvg">
+            <rect x="0" y="0" width="340" height="340" fill="#131009"/>
+            <path d="M40 30 Q60 180 45 310" stroke="#2e2620" stroke-width="13" fill="none" stroke-linecap="round"/>
+            <path d="M40 30 L300 70" stroke="#2e2620" stroke-width="10" fill="none"/>
+            <path d="M45 310 L310 290" stroke="#2e2620" stroke-width="10" fill="none"/>
+            <path d="M170 80 Q185 180 195 290" stroke="#2e2620" stroke-width="9" fill="none"/>
+            <rect x="70" y="45" width="34" height="26" rx="3" fill="#1c1710" stroke="#2e2620"/>
+            <rect x="240" y="100" width="40" height="30" rx="3" fill="#1c1710" stroke="#2e2620"/>
+            <rect x="90" y="230" width="30" height="34" rx="3" fill="#1c1710" stroke="#2e2620"/>
+            <g id="crMapNodes"></g>
+            <path id="crRoute" d="" fill="none" stroke="#d4a24e" stroke-width="1.5" stroke-dasharray="4 5" opacity=".7"/>
+          </svg>
+          <button class="plus" id="addModeBtn" onclick="toggleAddMode()">＋ 添加节点</button>
+          <div class="map-hint" id="mapHint">点击「＋ 添加节点」后，在地图上点击任意位置创建关卡</div>
+        </div>
+      </div>
+
+      <!-- 节点列表 -->
+      <div class="cr-panel">
+        <div class="cr-head">
+          <div class="t">剧情线</div>
+          <div class="s">点击节点查看/编辑</div>
+        </div>
+        <div class="cr-body" id="nodeList"></div>
+        <div class="cr-actions">
+          <button class="btn-line" onclick="toast('已保存草稿 · 剧本《长夜信使》 v3')">保存草稿</button>
+          <button class="btn-line solid" onclick="publishScript()">发布剧本</button>
+        </div>
+      </div>
+
+      <!-- AI 助手 -->
+      <div class="cr-panel ai-panel">
+        <div class="cr-head">
+          <div class="t">✦ AI 剧本助手</div>
+          <div class="s">一句话 → 完整剧本骨架</div>
+        </div>
+        <div class="cr-body">
+          <textarea class="ai-input" id="aiPrompt">在梧桐老街，写一个关于失踪邮差的悬疑故事，3个关卡，适合情侣两人玩，60分钟。</textarea>
+          <button class="btn-line solid" style="width:100%;margin-bottom:2px" onclick="aiGenerate()">生成剧本</button>
+          <div class="ai-out" id="aiOut">在下方输入你的创意，我来帮你搭好故事结构、关卡节点和谜题草稿。<br><br>你可以修改任何生成结果——你负责创意，我负责体力活。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="side-note">
+    <b>这个原型承载的三个需求判断：</b>
+    ① 玩家买的是「共同经历」——所以每道谜题都设计成需要分工观察（一人读线索卡，一人在现场找答案），看屏幕时间被刻意压低；
+    ② <b>不允许失败感存在</b>——卡住只会消耗提示，永远解得开；
+    ③ 创作者侧的瓶颈是「产能」——地图打点 + AI 骨架生成，把一条路线的制作周期从几周压到一天。
+  </div>
+</div>
+
+<!-- 成功弹层 -->
+<div class="success-flash" id="successFlash">
+  <div class="sf-card">
+    <div class="ic" id="sfIc">✦</div>
+    <h3 id="sfTitle">解谜成功</h3>
+    <p id="sfDesc"></p>
+    <button class="btn-sm" onclick="closeFlash()">返回地图 · 前往下一站</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ 通用 ============ */
+let toastTimer=null;
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2400);
+}
+
+/* ============ 玩家端：剧本数据 ============ */
+const NODES=[
+  {id:0,x:95,y:175,name:'邮局旧址',chapter:'第一章 · 铜铃'},
+  {id:1,x:205,y:118,name:'灯笼巷',chapter:'第二章 · 暗号'},
+  {id:2,x:262,y:318,name:'钟楼',chapter:'第三章 · 碑文'},
+  {id:3,x:95,y:380,name:'终点',chapter:'终章 · 真相'}
+];
+
+const game={
+  started:false, chapter:-1, hintsUsed:0,
+  startTime:null, timerInt:null,
+  cleared:[false,false,false]
+};
+
+function startGame(){
+  game.started=true;
+  document.getElementById('scr-cover').style.display='none';
+  document.getElementById('scr-map').style.display='flex';
+  renderMapNodes();
+  updateTaskCard();
+  game.startTime=Date.now();
+  game.timerInt=setInterval(()=>{
+    const s=Math.floor((Date.now()-game.startTime)/1000);
+    document.getElementById('timer').textContent=
+      String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+  },1000);
+  toast('已抵达梧桐老街 · 跟随故事前往第一站');
+}
+
+function renderMapNodes(){
+  const g=document.getElementById('mapNodes');
+  let svg='';
+  NODES.forEach(n=>{
+    const done=game.cleared[n.id], isEnd=n.id===3;
+    const allDone=game.cleared.every(c=>c);
+    const active=isEnd?allDone:(game.chapter===n.id&&!done)||(game.chapter===-1&&n.id===0);
+    const color=done||allDone?'#d4a24e':(active?'#f0c078':'#3a2f1f');
+    svg+=`<g class="node ${active&&!done?'current':''}" onclick="jumpNode(${n.id})">
+      <circle class="ring" cx="${n.x}" cy="${n.y}" r="17" fill="rgba(19,16,9,.85)" stroke="${color}" stroke-width="2"/>
+      <circle cx="${n.x}" cy="${n.y}" r="6" fill="${color}"/>
+      <text x="${n.x}" y="${n.y+30}" fill="${done?'#d4a24e':'#6a5c48'}" font-size="10" text-anchor="middle">${n.name}</text>
+    </g>`;
+  });
+  g.innerHTML=svg;
+}
+
+function jumpNode(id){
+  if(id===3){
+    if(game.cleared.every(c=>c)) openEnding();
+    else toast('还有关卡未完成 · 信使的真相尚未拼齐');
+    return;
+  }
+  if(game.cleared[id]){ toast('这一站已经探索过了'); return; }
+  game.chapter=id;
+  openChapter();
+}
+
+function updateTaskCard(){
+  const next=game.cleared.findIndex(c=>!c);
+  if(next===-1){
+    document.getElementById('tcT').textContent='最终目标';
+    document.getElementById('tcD').textContent='前往老街尽头的邮筒，揭开信使的真相';
+    document.getElementById('tcBtn').textContent='前往终点';
+    document.getElementById('tcBtn').onclick=openEnding;
+    return;
+  }
+  game.chapter=game.chapter===-1?next:game.chapter;
+  const focus=game.cleared[game.chapter]?next:game.chapter;
+  const labels=['找到刻着年份的老邮筒，取走第一封信','在灯笼巷的钟表店，对上神秘暗号','登上钟楼，找到碑文里被藏起的那个字'];
+  document.getElementById('tcT').textContent='当前目标 · '+(focus+1)+'/3';
+  document.getElementById('tcD').textContent=labels[focus];
+  document.getElementById('tcBtn').textContent='前往';
+  document.getElementById('tcBtn').onclick=openChapter;
+  game.cleared.forEach((c,i)=>{
+    document.getElementById('frag'+i).classList.toggle('on',c);
+  });
+}
+
+/* ============ 章节渲染 ============ */
+const CHAPTERS=[
+{
+  eyebrow:'第 一 章',title:'铜铃',
+  narr:`暮色里，你站在邮局旧址门前。<em>四十年前的雨夜</em>，邮差顾长风从这里取走最后一封信，再没有人见过他。<br><br>一只老邮筒静静立在墙角——传说它只在<em>有人需要答案的夜晚</em>响起铜铃。刚才，它确实响了。`,
+  clue:`墙上那封<em>泛黄的信</em>写着：「想知道我去了哪里，先记住我出发的年份。答案就在邮筒身上，伸手去摸，别只用眼睛。」`,
+  action:'<b>分工建议：</b>一人读信寻找细节，另一人绕到邮筒侧面，找到刻在铜牌上的<b>四位数字年份</b>',
+  puzzleType:'password',placeholder:'输入四位年份',
+  hints:['提示①｜别看邮筒正面——侧面有一块小铜牌','提示②｜铜牌第一行是「投用」两个字，年份就在下一行','提示③｜答案是一个三〇年代的年份，19__'],
+  answer:'1937',
+  ok:'邮筒底部「咔」地弹开一个暗格。里面躺着第二封信，信封上画着一盏灯笼。',
+  wrong:'铜铃轻轻晃了晃，像是在说：年份不对。再摸摸那块铜牌。'
+},
+{
+  eyebrow:'第 二 章',title:'暗号',
+  narr:`灯笼巷深处，只有一家店还亮着灯——<em>老周钟表店</em>。<br><br>柜台后的老人抬起眼皮，手里的怀表没有停：「这条街上，从不给迷路的人指路。」他顿了顿，「<em>除非，你们是信使的人。</em>」`,
+  clue:`第二封信的末尾写着一行小字：「暗号藏在他的招牌里——<em>长夜</em>之后，天总要亮。」<br><br>抬头看看钟表店的木招牌，把那句话对完整。`,
+  action:'<b>分工建议：</b>一人组织暗号原句，一人观察招牌上的刻字，共同拼出那句话后，向老周说出<b>完整暗号</b>',
+  puzzleType:'chat',
+  hints:['提示①｜招牌上刻着四个字，读读它的顺序','提示②｜暗号以「长夜」开头，以「尽」收尾','提示③｜完整暗号就是四个字：长夜将尽'],
+  keyword:'长夜将尽',
+  ok:'老人合上怀表，从抽屉里取出一枚黄铜齿轮：「钟楼的门钥匙。顾长风留下的。他知道总有一天，会有人替他把信送完。」',
+  wrong:''
+},
+{
+  eyebrow:'第 三 章',title:'碑文',
+  narr:`齿轮咬合，钟楼厚重的木门缓缓开启。螺旋楼梯的尽头，整座老街在夜色里铺开。<br><br>墙角立着一块<em>建塔碑文</em>，被岁月磨得斑驳。老周说过：<em>「碑文里，藏着一个本不属于它的字。」</em>`,
+  clue:`最后一封信只有一句话：「找到那个字，你就找到了我。<em>那扇门，在钟声停下的地方。</em>」`,
+  action:'<b>分工建议：</b>一人用手机「拍摄」三处细节，另一人对照信件文字，找出<b>与碑文年代不符</b>的那一处',
+  puzzleType:'photo',
+  hints:['提示①｜碑文是民国刻的，注意看年代和字体','提示②｜三张照片里，有两张属于同一时代','提示③｜「长夜将尽」四个字，被人补刻在了碑文末尾'],
+  photoOpts:[
+    {label:'门牌 · 梧桐17号',type:'wrong'},
+    {label:'雕花木门',type:'wrong'},
+    {label:'碑文 · 多出的刻字',type:'right'}
+  ],
+  ok:'碑文末尾，「长夜将尽」四个字的刻痕明显更新。你的指尖抚过那个「尽」字——它微微凹陷，是一枚机关。钟楼顶层，传来一声悠长的钟鸣。',
+  wrong:''
+}
+];
+
+function openChapter(){
+  const ch=CHAPTERS[game.chapter];
+  if(!ch){openEnding();return;}
+  document.getElementById('scr-map').style.display='none';
+  const scr=document.getElementById('scr-chapter');
+  scr.style.display='block';
+
+  let puzzleHtml='';
+  if(ch.puzzleType==='password'){
+    puzzleHtml=`
+      <div class="answer-area">
+        <input id="pwdInput" placeholder="${ch.placeholder}" maxlength="6" inputmode="numeric">
+        <button class="btn-check" onclick="checkPwd()">验证</button>
+      </div>
+      <div class="err-tip" id="errTip">${ch.wrong}</div>`;
+  }else if(ch.puzzleType==='chat'){
+    puzzleHtml=`
+      <div class="chat-wrap">
+        <div class="chat-list" id="chatList">
+          <div class="msg npc"><div class="who">老周 · 钟表店</div>……夜路不好走。说吧，你们找我做什么。</div>
+        </div>
+        <div class="chat-input">
+          <input id="chatInput" placeholder="向老周说出暗号……" onkeydown="if(event.key==='Enter')sendChat()">
+          <button class="btn-check" onclick="sendChat()">发送</button>
+        </div>
+      </div>`;
+  }else if(ch.puzzleType==='photo'){
+    puzzleHtml=`
+      <div class="photo-grid" id="photoGrid">
+        ${ch.photoOpts.map((o,i)=>`
+          <div class="photo-opt" onclick="pickPhoto(this,'${o.type}',${i})">
+            <div class="ph">${
+              i===0?'<svg width="70" height="60"><rect x="8" y="10" width="54" height="40" rx="4" fill="#1c1710" stroke="#3a2f1f" stroke-width="2"/><text x="35" y="34" fill="#6a5c48" font-size="9" text-anchor="middle">梧桐17号</text></svg>'
+              :i===1?'<svg width="70" height="60"><rect x="12" y="8" width="46" height="44" rx="3" fill="#1c1710" stroke="#3a2f1f" stroke-width="2"/><path d="M12 20 Q35 8 58 20" stroke="#6a5c48" fill="none" stroke-width="2"/><circle cx="27" cy="14" r="2" fill="#6a5c48"/></svg>'
+              :'<svg width="70" height="60"><rect x="10" y="6" width="50" height="48" rx="2" fill="#1c1710" stroke="#3a2f1f" stroke-width="2"/><line x1="16" y1="18" x2="54" y2="18" stroke="#4a3f2f"/><line x1="16" y1="26" x2="50" y2="26" stroke="#4a3f2f"/><text x="35" y="44" fill="#d4a24e" font-size="8" text-anchor="middle">长夜将尽</text></svg>'
+            }</div>
+            <div class="pl">${o.label}</div>
+          </div>`).join('')}
+      </div>
+      <div class="err-tip" id="errTip">这处细节属于老街的日常，不是信里说的那个「多出来的字」。再看看年代。</div>`;
+  }
+
+  scr.innerHTML=`
+    <div class="chapter">
+      <div class="ch-head">
+        <div class="ch-eyebrow">${ch.eyebrow}</div>
+        <div class="ch-title">${ch.title}</div>
+      </div>
+      <div class="ch-body">
+        <div class="narr">${ch.narr}</div>
+        <div class="clue-card"><div class="cd">${ch.clue}</div></div>
+        <div class="action-tip"><div class="ic">📍</div><div class="tx">${ch.action}</div></div>
+        ${puzzleHtml}
+        <div class="hint-bar">
+          <button class="hint-btn" onclick="showHint(this)">💡 卡住了？请求提示</button>
+          <button class="hint-btn" onclick="backToMap()">返回地图</button>
+        </div>
+        <div class="hint-content" id="hintContent"></div>
+      </div>
+    </div>`;
+  scr.scrollTop=0;
+}
+
+function backToMap(){
+  document.getElementById('scr-chapter').style.display='none';
+  document.getElementById('scr-map').style.display='flex';
+  updateTaskCard();
+}
+
+/* ---- 谜题一：密码 ---- */
+function checkPwd(){
+  const ch=CHAPTERS[game.chapter];
+  const v=document.getElementById('pwdInput').value.trim();
+  if(v===ch.answer){
+    solveChapter();
+  }else{
+    const e=document.getElementById('errTip');
+    e.classList.remove('show'); void e.offsetWidth; e.classList.add('show');
+  }
+}
+
+/* ---- 谜题二：对话 ---- */
+function sendChat(){
+  const ch=CHAPTERS[game.chapter];
+  const inp=document.getElementById('chatInput');
+  const list=document.getElementById('chatList');
+  const v=inp.value.trim();
+  if(!v)return;
+  list.insertAdjacentHTML('beforeend',`<div class="msg me"><div class="who">你</div>${escapeHtml(v)}</div>`);
+  inp.value='';
+  list.scrollTop=list.scrollHeight;
+  setTimeout(()=>{
+    let reply;
+    if(v.includes(ch.keyword)||v.replace(/[，。,.!！?？\s]/g,'').includes(ch.keyword.replace(/，。/g,''))){
+      reply=`<div class="msg npc"><div class="who">老周 · 钟表店</div>……${escapeHtml(v)}。<br><br>他沉默了几秒，缓缓点头：「四十年了。终于有人把这句话，说完整了。」</div>`;
+      list.insertAdjacentHTML('beforeend',reply);
+      list.scrollTop=list.scrollHeight;
+      setTimeout(solveChapter,900);
+      return;
+    }
+    if(v.includes('暗号')||v.includes('口令')){
+      reply='「暗号？」老人擦着怀表，「我这条街上的规矩，从来只听完整的话。信上写着什么，就说什么。」';
+    }else if(v.includes('顾')||v.includes('长风')||v.includes('信')){
+      reply='「顾长风……」他的手停了一下，「那是个把每封信都当命的人。想找他，先把该说的话说对。」';
+    }else if(v.includes('你好')||v.includes('老板')||v.includes('请问')){
+      reply='「夜里来钟表店的，要么是修表的，要么是找答案的。」他抬了抬眼皮，「你们是哪一种？」';
+    }else{
+      reply='老人摇摇头，继续擦拭怀表：「说了这么多，一句都不是我要听的。抬头，看看我的招牌。」';
+    }
+    list.insertAdjacentHTML('beforeend',`<div class="msg npc"><div class="who">老周 · 钟表店</div>${reply}</div>`);
+    list.scrollTop=list.scrollHeight;
+  },600);
+}
+
+/* ---- 谜题三：拍照 ---- */
+function pickPhoto(el,type,idx){
+  if(type==='right'){
+    el.classList.add('right');
+    setTimeout(solveChapter,700);
+  }else{
+    el.classList.remove('wrong'); void el.offsetWidth; el.classList.add('wrong');
+    const e=document.getElementById('errTip');
+    if(e){e.classList.remove('show'); void e.offsetWidth; e.classList.add('show');}
+  }
+}
+
+/* ---- 提示系统 ---- */
+let hintIdx={};
+function showHint(btn){
+  const ch=CHAPTERS[game.chapter];
+  if(!hintIdx[game.chapter])hintIdx[game.chapter]=0;
+  const i=hintIdx[game.chapter];
+  if(i>=ch.hints.length){
+    toast('所有提示都已给出 · 答案就在眼前');
+    return;
+  }
+  game.hintsUsed++;
+  document.getElementById('hintContent').innerHTML=
+    (i>0?document.getElementById('hintContent').innerHTML+'<br>':'')+ch.hints[i];
+  document.getElementById('hintContent').classList.add('show');
+  hintIdx[game.chapter]++;
+  if(hintIdx[game.chapter]>=ch.hints.length){
+    btn.textContent='💡 提示已全部给出';
+    btn.disabled=true; btn.style.opacity=.5;
+  }else{
+    btn.textContent=`💡 再要一条提示（${ch.hints.length-hintIdx[game.chapter]} 条可用）`;
+  }
+}
+
+/* ---- 通关 ---- */
+function solveChapter(){
+  const ch=CHAPTERS[game.chapter];
+  game.cleared[game.chapter]=true;
+  document.getElementById('sfTitle').textContent='解谜成功';
+  document.getElementById('sfIc').textContent='✦';
+  document.getElementById('sfDesc').innerHTML=ch.ok;
+  document.getElementById('successFlash').classList.add('show');
+  renderMapNodes();
+}
+function closeFlash(){
+  document.getElementById('successFlash').classList.remove('show');
+  document.getElementById('scr-chapter').style.display='none';
+  document.getElementById('scr-map').style.display='flex';
+  const next=game.cleared.findIndex(c=>!c);
+  game.chapter=next;
+  updateTaskCard();
+  if(next===-1) toast('全部线索集齐 · 前往终点，揭晓真相');
+}
+
+function openEnding(){
+  const mins=Math.max(1,Math.floor((Date.now()-game.startTime)/60000));
+  const total=CHAPTERS.length;
+  let rank='S · 传奇信使';
+  if(game.hintsUsed>2)rank='A · 老练侦探';
+  if(game.hintsUsed>5)rank='B · 勇敢探索者';
+  document.getElementById('scr-map').style.display='none';
+  document.getElementById('scr-chapter').style.display='block';
+  document.getElementById('scr-chapter').innerHTML=`
+    <div class="ending">
+      <h2>真 相</h2>
+      <div class="sub">LONG NIGHT · THE MESSENGER</div>
+      <div class="mem-card">
+        <div class="seal">✉</div>
+        <h3>长夜信使 · 纪念卡</h3>
+        <div class="story">
+          顾长风没有失踪。<b>那封最后的信，是写给四十年后替他送信的人的。</b><br><br>
+          钟声停下的地方，钟楼顶层的小门后，你找到了一摞保存完好的信——他守着这座钟楼，把没人认领的信一封封送到了今天。最后一封信的信封上，写着你的名字。<br><br>
+          「<b>长夜将尽，信总会送到。</b>」
+        </div>
+      </div>
+      <div class="mem-stats">
+        <div class="ms"><div class="v">${mins} 分钟</div><div class="k">探索用时</div></div>
+        <div class="ms"><div class="v">${total}/${total}</div><div class="k">关卡完成</div></div>
+        <div class="ms"><div class="v">${game.hintsUsed}</div><div class="k">使用提示</div></div>
+        <div class="ms"><div class="v">${rank.split(' ')[0]}</div><div class="k">${rank.split(' · ')[1]}</div></div>
+      </div>
+      <button class="btn-gold" onclick="shareCard()">生成分享纪念卡</button>
+      <div class="foot-note">纪念卡将发送到队友的相册 · 你们共同完成了这段旅程</div>
+    </div>`;
+}
+function shareCard(){
+  toast('✉ 纪念卡已生成 · 发送给你的队友，留下今晚的共同回忆');
+}
+
+function escapeHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+/* ============ 创作者端 ============ */
+let crNodes=[
+  {x:95,y:150,name:'邮局旧址 · 开场',story:'邮差顾长风雨夜失踪，玩家收到一封迟到四十年的信，从老邮筒开始追查。',type:'密码谜题',answer:'1937'},
+  {x:200,y:110,name:'灯笼巷 · 钟表店',story:'守店四十年的老周在等一句暗号，只有信使的人才能说对。',type:'AI 对话',answer:'长夜将尽'},
+  {x:262,y:250,name:'钟楼 · 碑文',story:'建塔碑文里藏着一个后补刻的字，找到它，钟楼的门会打开。',type:'拍照识别',answer:'碑文照片'},
+  {x:140,y:300,name:'终点 · 真相揭示',story:'钟楼顶层，顾长风留下的最后一封信，写着玩家的名字。',type:'结局',answer:'—'}
+];
+let addMode=false, selNode=0;
+
+function switchMode(m){
+  const p=document.getElementById('playerMode'), c=document.getElementById('creatorMode');
+  const tp=document.getElementById('tabPlayer'), tc=document.getElementById('tabCreator');
+  if(m==='player'){
+    p.style.display='block'; c.style.display='none';
+    tp.classList.add('active'); tc.classList.remove('active');
+  }else{
+    p.style.display='none'; c.style.display='block';
+    tc.classList.add('active'); tp.classList.remove('active');
+    renderCreator();
+  }
+}
+
+function renderCreator(){
+  // 地图节点
+  const g=document.getElementById('crMapNodes');
+  let svg='';
+  crNodes.forEach((n,i)=>{
+    const isSel=i===selNode;
+    svg+=`<g onclick="selectNode(${i})" style="cursor:pointer">
+      <circle cx="${n.x}" cy="${n.y}" r="16" fill="rgba(19,16,9,.9)" stroke="${isSel?'#f0c078':'#8a6a35'}" stroke-width="2"/>
+      <text x="${n.x}" y="${n.y+4}" fill="${isSel?'#f0c078':'#d4a24e'}" font-size="10" text-anchor="middle">${i+1}</text>
+    </g>`;
+  });
+  g.innerHTML=svg;
+  // 路径
+  document.getElementById('crRoute').setAttribute('d',
+    crNodes.map((n,i)=>(i===0?'M':'L')+n.x+' '+n.y).join(' '));
+  document.getElementById('nodeCount').textContent=crNodes.length+' 个节点';
+  // 节点列表
+  const list=document.getElementById('nodeList');
+  list.innerHTML=crNodes.map((n,i)=>`
+    <div class="node-li ${i===selNode?'sel':''}" onclick="selectNode(${i})">
+      <div class="nh"><div class="nn">${i+1}. ${n.name}</div><div class="nt">${n.type}</div></div>
+      <div class="ns">${n.story}</div>
+      <div class="na">✓ 校验方式：${n.answer}</div>
+    </div>`).join('');
+}
+
+function selectNode(i){
+  selNode=i; renderCreator();
+  toast('已选中节点 '+(i+1)+' · 右侧属性面板可编辑剧情与谜题');
+}
+
+function toggleAddMode(){
+  addMode=!addMode;
+  document.getElementById('addModeBtn').textContent=addMode?'✓ 点击地图放置':'＋ 添加节点';
+  document.getElementById('mapHint').textContent=addMode
+    ?'添加模式已开启 · 点击地图任意位置'
+    :'点击「＋ 添加节点」后，在地图上点击任意位置创建关卡';
+}
+
+document.getElementById('crMapSvg').addEventListener('click',e=>{
+  if(!addMode)return;
+  const rect=e.currentTarget.getBoundingClientRect();
+  const x=Math.round((e.clientX-rect.left)/rect.width*340);
+  const y=Math.round((e.clientY-rect.top)/rect.height*340);
+  crNodes.push({x,y,name:'新节点 · 未命名',story:'在此处写下这一章的故事……',type:'密码谜题',answer:'待设置'});
+  selNode=crNodes.length-1;
+  addMode=false;
+  document.getElementById('addModeBtn').textContent='＋ 添加节点';
+  renderCreator();
+  toast('✦ 已创建节点 '+crNodes.length+' · 已自动接入剧情线');
+});
+
+function publishScript(){
+  toast('✓ 剧本《长夜信使》已发布 · 玩家端立即可玩（试试切换到玩家端）');
+}
+
+/* ---- AI 生成 ---- */
+const AI_SCRIPT=
+`<span class="gen">✦ 正在解析你的创意……</span>
+
+▸ 故事骨架
+  主线：四十年前失踪的邮差顾长风，留下一封「写给未来送信人」的信。
+  主题：长夜将尽，信总会送到。适合双人协作、夜游氛围。
+
+▸ 生成的 3 个关卡节点
+  ① 邮局旧址 · 密码谜题（观察老邮筒铜牌年份）
+  ② 灯笼巷钟表店 · AI 对话（向 NPC 说出暗号「长夜将尽」）
+  ③ 钟楼碑文 · 拍照识别（找出后补刻的四个字）
+
+▸ 已接入路线地图与剧情线 ✓
+▸ 谜题难度曲线：观察 → 沟通 → 推理 ✓
+▸ 已预生成分级提示 3 × 3 条 ✓
+
+<span class="gen">生成完成 · 所有内容可点击节点直接修改。</span>`;
+
+function aiGenerate(){
+  const out=document.getElementById('aiOut');
+  const full=AI_SCRIPT;
+  let i=0;
+  out.innerHTML='<span class="ai-cursor"></span>';
+  clearInterval(window._aiInt);
+  window._aiInt=setInterval(()=>{
+    i+=3;
+    const shown=full.slice(0,i);
+    out.innerHTML=shown+(i<full.length?'<span class="ai-cursor"></span>':'');
+    out.scrollTop=out.scrollHeight;
+    if(i>=full.length){
+      clearInterval(window._aiInt);
+      toast('✦ AI 已生成剧本骨架 · 已同步至左侧地图与剧情线');
+    }
+  },12);
+}
+</script>
+</body>
+</html>

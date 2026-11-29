@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>城市谜旅 · 视觉风格板</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#15120e;color:#e8e0d0;font-family:"PingFang SC","Microsoft YaHei",sans-serif;padding:30px 18px 60px}
+  h1{font-size:22px;letter-spacing:3px;text-align:center;margin-bottom:6px}
+  .sub{text-align:center;color:#9a8f7d;font-size:12.5px;margin-bottom:30px;line-height:1.8}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:22px;max-width:1240px;margin:0 auto}
+  .tile{border-radius:18px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.06)}
+  .mock{padding:26px 24px 22px;min-height:420px;position:relative;overflow:hidden}
+  .info{background:#1b1712;padding:14px 18px 16px;font-size:11.5px;color:#9a8f7d;line-height:1.8}
+  .info b{color:#e8e0d0;font-size:13px}
+  .sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:3px;border:1px solid rgba(0,0,0,.2)}
+  .tag{font-size:10px;letter-spacing:.2em;margin-bottom:10px}
+  .ttl{font-weight:700;line-height:1.3;margin-bottom:12px}
+  .prose{font-size:13px;line-height:1.95;margin-bottom:16px}
+  .task{border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.7;margin-bottom:14px}
+  .task b{display:block;font-size:10px;letter-spacing:.15em;margin-bottom:5px}
+  .input{height:40px;border-radius:9px;display:flex;align-items:center;justify-content:space-between;padding:0 6px 0 14px;font-size:12.5px}
+  .input span.ok{padding:7px 14px;border-radius:7px;font-size:12px;font-weight:600}
+
+  /* 1 朱砂纸墨（大理原味） */
+  .s1{background:#f2ebdf;color:#2b2521;
+    background-image:radial-gradient(circle at 20% 5%,rgba(255,255,255,.55),transparent 46%),radial-gradient(circle at 90% 80%,rgba(179,67,44,.06),transparent 50%)}
+  .s1 .tag,.s1 .task b{color:#b3432c}
+  .s1 .ttl{font-family:"Songti SC","Noto Serif SC",Georgia,serif;font-size:22px}
+  .s1 .prose{color:#5f554a}
+  .s1 .task{background:rgba(251,248,242,.75);border:1px solid rgba(43,37,33,.16)}
+  .s1 .input{background:#fff;border:1px solid rgba(43,37,33,.22);color:#9a8c7c}
+  .s1 .input .ok{background:#b3432c;color:#fdf9f3}
+
+  /* 2 靛蓝海图 */
+  .s2{background:#eef0ea;color:#1f2a33;
+    background-image:linear-gradient(rgba(31,78,121,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(31,78,121,.07) 1px,transparent 1px);
+    background-size:28px 28px}
+  .s2 .tag,.s2 .task b{color:#1f4e79}
+  .s2 .ttl{font-family:"Songti SC","Noto Serif SC",serif;font-size:22px;letter-spacing:.04em}
+  .s2 .prose{color:#3d4a52}
+  .s2 .task{background:rgba(255,255,255,.65);border:1px solid rgba(31,78,121,.25);border-left:3px solid #1f4e79}
+  .s2 .input{background:#fff;border:1px solid rgba(31,78,121,.3);color:#6b7a84}
+  .s2 .input .ok{background:#1f4e79;color:#fff}
+  .s2::after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border:1px solid rgba(31,78,121,.18);border-radius:50%}
+  .s2::before{content:"";position:absolute;right:0px;top:0px;width:100px;height:100px;border:1px solid rgba(31,78,121,.14);border-radius:50%}
+
+  /* 3 蓝晒图纸 */
+  .s3{background:#0e2a47;color:#dce9f5;
+    background-image:linear-gradient(rgba(220,233,245,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(220,233,245,.09) 1px,transparent 1px);
+    background-size:24px 24px}
+  .s3 .tag,.s3 .task b{color:#f2d16b}
+  .s3 .ttl{font-family:"Songti SC","Noto Serif SC",serif;font-size:22px}
+  .s3 .prose{color:#b9cde0}
+  .s3 .task{background:rgba(220,233,245,.06);border:1px dashed rgba(220,233,245,.4)}
+  .s3 .input{background:rgba(220,233,245,.08);border:1px solid rgba(220,233,245,.45);color:#9fb6cc}
+  .s3 .input .ok{background:#f2d16b;color:#0e2a47}
+
+  /* 4 老报纸铅字 */
+  .s4{background:#ece6d8;color:#1c1c1c;
+    background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.025) 0 1px,transparent 1px 3px)}
+  .s4 .tag,.s4 .task b{color:#1c1c1c;letter-spacing:.3em}
+  .s4 .ttl{font-family:"Noto Serif SC","Songti SC",serif;font-size:24px;font-weight:900;border-top:3px double #1c1c1c;border-bottom:1px solid #1c1c1c;padding:8px 0}
+  .s4 .prose{color:#3a3a3a;font-size:12.5px;column-count:2;column-gap:14px;text-align:justify}
+  .s4 .task{background:transparent;border:1px solid #1c1c1c}
+  .s4 .input{background:#fff;border:1px solid #1c1c1c;color:#7a7a7a;font-family:"Courier New",monospace}
+  .s4 .input .ok{background:#1c1c1c;color:#ece6d8;font-family:inherit}
+
+  /* 5 宣纸水墨 */
+  .s5{background:#f6f3ec;color:#2a2a2a;
+    background-image:radial-gradient(ellipse 60% 40% at 80% 10%,rgba(42,42,42,.06),transparent 60%),radial-gradient(ellipse 40% 30% at 10% 90%,rgba(42,42,42,.05),transparent 60%)}
+  .s5 .tag,.s5 .task b{color:#8c3b2e}
+  .s5 .ttl{font-family:"Songti SC","Noto Serif SC",serif;font-size:23px;letter-spacing:.12em;font-weight:600}
+  .s5 .prose{color:#555;line-height:2.2}
+  .s5 .task{background:transparent;border:none;border-top:1px solid rgba(42,42,42,.25);border-bottom:1px solid rgba(42,42,42,.25);border-radius:0;padding:12px 2px}
+  .s5 .input{background:transparent;border-bottom:1px solid rgba(42,42,42,.5);border-radius:0;color:#8a8a8a}
+  .s5 .input .ok{background:#8c3b2e;color:#f6f3ec;border-radius:3px}
+  .s5 .seal{position:absolute;right:24px;top:22px;width:38px;height:38px;border:2px solid #8c3b2e;color:#8c3b2e;border-radius:4px;display:flex;align-items:center;justify-content:center;transform:rotate(-8deg);font-family:"Songti SC",serif;font-size:15px;opacity:.85}
+
+  /* 6 牛皮纸档案 */
+  .s6{background:#d9c7a3;color:#3a2f22;
+    background-image:radial-gradient(circle at 30% 20%,rgba(255,255,255,.18),transparent 50%),url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence baseFrequency='.8' numOctaves='2'/></filter><rect width='120' height='120' filter='url(%23n)' opacity='.07'/></svg>")}
+  .s6 .tag,.s6 .task b{color:#7a2e1f}
+  .s6 .ttl{font-family:"Courier New",monospace;font-size:20px;font-weight:700;letter-spacing:.02em}
+  .s6 .prose{color:#5a4a36;font-family:"Courier New",monospace;font-size:12.5px}
+  .s6 .task{background:rgba(255,255,255,.22);border:1px dashed rgba(58,47,34,.5)}
+  .s6 .input{background:rgba(255,255,255,.5);border:1px solid rgba(58,47,34,.4);color:#8a7a63;font-family:"Courier New",monospace}
+  .s6 .input .ok{background:#7a2e1f;color:#f3e9d6;font-family:inherit}
+  .s6 .stamp{position:absolute;right:22px;top:20px;border:2px solid rgba(122,46,31,.6);color:rgba(122,46,31,.7);padding:3px 8px;font-size:11px;letter-spacing:.2em;transform:rotate(-12deg);border-radius:3px}
+</style>
+</head>
+<body>
+<h1>纸墨家族 · 六种风格</h1>
+<div class="sub">同一套"纸底 + 墨字 + 一点朱红"的骨架，换纸、换墨、换红。<br>每个剧本可绑定一种风格，平台整体保持家族感。</div>
+
+<div class="grid">
+
+  <div class="tile"><div class="mock s1">
+    <div class="tag">01 · 序章</div><div class="ttl">门口的剪影</div>
+    <div class="prose">你收到一条邀请信息，来到了大理古城。先看看门口这张剪影，猜猜两块牌子上应该是什么字。</div>
+    <div class="task"><b>任务</b>站在古城门口，抬头看城楼上的两块牌子，输入名字。</div>
+    <div class="input">输入你的答案<span class="ok">确认</span></div>
+  </div><div class="info"><b>朱砂纸墨</b>（大理原味）<br>
+    <span class="sw" style="background:#f2ebdf"></span><span class="sw" style="background:#2b2521"></span><span class="sw" style="background:#b3432c"></span>
+    米纸 / 松烟墨 / 朱砂红 · 宋体标题<br>适合：古城、老街、人文历史类剧本</div></div>
+
+  <div class="tile"><div class="mock s2">
+    <div class="tag">02 · 航线</div><div class="ttl">灯塔失联的第七夜</div>
+    <div class="prose">海图上标注的航线在第七夜断了一截。潮水退去后，礁石上露出一行新的刻度。</div>
+    <div class="task"><b>任务</b>沿着防波堤走到第三座系缆桩，读出上面的刻度。</div>
+    <div class="input">输入刻度<span class="ok">确认</span></div>
+  </div><div class="info"><b>靛蓝海图</b><br>
+    <span class="sw" style="background:#eef0ea"></span><span class="sw" style="background:#1f2a33"></span><span class="sw" style="background:#1f4e79"></span>
+    灰白纸 / 靛蓝 / 海军蓝 · 细网格底纹<br>适合：港口、滨江、航海与探险类剧本</div></div>
+
+  <div class="tile"><div class="mock s3">
+    <div class="tag">03 · 图纸</div><div class="ttl">钟楼的第十三层</div>
+    <div class="prose">市政档案馆里，钟楼的蓝图标着十二层。但今晚，钟声从更高处传来。</div>
+    <div class="task"><b>任务</b>找到钟楼侧面铭牌上的建造年份。</div>
+    <div class="input">输入年份<span class="ok">确认</span></div>
+  </div><div class="info"><b>蓝晒图纸</b><br>
+    <span class="sw" style="background:#0e2a47"></span><span class="sw" style="background:#dce9f5"></span><span class="sw" style="background:#f2d16b"></span>
+    深蓝纸 / 白线 / 淡金 · 夜间模式友好<br>适合：建筑、工程、夜游、悬疑推理类剧本</div></div>
+
+  <div class="tile"><div class="mock s4">
+    <div class="tag">04 · 号外</div><div class="ttl">人民路十九号失踪案</div>
+    <div class="prose">本报讯：昨日清晨，人民路十九号报亭无人看管，柜台上留着一份未送出的晨报。摊主去向不明，街坊称其前夜曾与人争执。</div>
+    <div class="task"><b>任务</b>找到报亭，读出当日头版的标题。</div>
+    <div class="input">输入标题<span class="ok">确认</span></div>
+  </div><div class="info"><b>老报纸铅字</b><br>
+    <span class="sw" style="background:#ece6d8"></span><span class="sw" style="background:#1c1c1c"></span>
+    旧报纸灰 / 铅黑 · 双线栏、分栏排版<br>适合：民国、侦探、案件调查类剧本</div></div>
+
+  <div class="tile"><div class="mock s5">
+    <div class="seal">谜</div>
+    <div class="tag">05 · 入山</div><div class="ttl">山雾里的茶经</div>
+    <div class="prose">山寺无钟，只有一口井。井边的茶树，据说是一位云游僧人留下的。他说，等茶树长到井沿，就会有人来。</div>
+    <div class="task"><b>任务</b>在茶田中找到那棵最老的茶树，数它的分叉。</div>
+    <div class="input">输入数字<span class="ok">确认</span></div>
+  </div><div class="info"><b>宣纸水墨</b><br>
+    <span class="sw" style="background:#f6f3ec"></span><span class="sw" style="background:#2a2a2a"></span><span class="sw" style="background:#8c3b2e"></span>
+    宣纸 / 淡墨 / 印泥红 · 大量留白、细线分隔<br>适合：山林、寺庙、茶道、慢节奏剧本</div></div>
+
+  <div class="tile"><div class="mock s6">
+    <div class="stamp">已归档</div>
+    <div class="tag">06 · 档案</div><div class="ttl">水泥厂 1987</div>
+    <div class="prose">1987 年 3 月，水泥厂三号窑停炉检修。检修记录缺失了两页。门卫说，那两页被人撕走了，撕页的人当晚就离开了这座城市。</div>
+    <div class="task"><b>任务</b>在老厂区找到三号窑的铭牌，读出停产日期。</div>
+    <div class="input">输入日期<span class="ok">确认</span></div>
+  </div><div class="info"><b>牛皮纸档案</b><br>
+    <span class="sw" style="background:#d9c7a3"></span><span class="sw" style="background:#3a2f22"></span><span class="sw" style="background:#7a2e1f"></span>
+    牛皮纸 / 深棕 / 砖红 · 打字机字体、印章<br>适合：工业遗址、近现代史、档案解密类剧本</div></div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>城市谜旅 · 核心循环原型 V2</title>
+<style>
+  :root{
+    --bg:#0d0b09; --panel:#171310; --panel2:#1f1a14; --line:#2e2620;
+    --gold:#d4a24e; --gold-bright:#f0c078; --gold-dim:#8a6a35;
+    --text:#e8e0d0; --dim:#9a8f7d; --red:#c0564f;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:var(--bg);color:var(--text);min-height:100vh;
+    font-family:"PingFang SC","Microsoft YaHei",sans-serif;
+    background-image:radial-gradient(ellipse 70% 40% at 50% -5%,rgba(212,162,78,.07),transparent);
+  }
+  header{
+    position:sticky;top:0;z-index:50;background:rgba(13,11,9,.9);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);display:flex;justify-content:center;gap:14px;
+    padding:13px 16px;flex-wrap:wrap;
+  }
+  .logo{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:2px;font-size:16px}
+  .logo .mk{width:24px;height:24px;border:2px solid var(--gold);transform:rotate(45deg);
+    display:flex;align-items:center;justify-content:center}
+  .logo .mk span{transform:rotate(-45deg);font-size:12px;color:var(--gold)}
+  .tabs{display:flex;gap:5px;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:4px}
+  .tabs button{border:none;background:transparent;color:var(--dim);padding:6px 16px;border-radius:99px;cursor:pointer;font-size:12.5px}
+  .tabs button.active{background:var(--gold);color:#1a1206;font-weight:600}
+
+  .stage{max-width:1000px;margin:0 auto;padding:26px 16px 70px}
+  .flow-banner{
+    display:flex;justify-content:center;align-items:center;gap:0;flex-wrap:wrap;
+    margin:0 auto 30px;font-size:12px;color:var(--dim);
+  }
+  .fb{padding:7px 14px;border:1px solid var(--line);border-radius:99px;background:var(--panel);white-space:nowrap}
+  .fb b{color:var(--gold-bright);font-weight:600}
+  .fb.on{border-color:var(--gold-dim)}
+  .arrow{margin:0 6px;color:var(--gold-dim)}
+
+  /* ============ 玩家手机 ============ */
+  .phone-wrap{display:flex;justify-content:center;gap:34px;align-items:flex-start;flex-wrap:wrap}
+  .phone{
+    width:360px;height:760px;border-radius:42px;border:9px solid #241f1a;background:#0a0806;
+    box-shadow:0 24px 70px rgba(0,0,0,.6);overflow:hidden;display:flex;flex-direction:column;position:relative;flex-shrink:0;
+  }
+  .phone::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);
+    width:130px;height:22px;background:#241f1a;border-radius:0 0 16px 16px;z-index:60}
+  .screen{flex:1;overflow-y:auto;scrollbar-width:none;position:relative}
+  .screen::-webkit-scrollbar{display:none}
+
+  .prog{display:flex;align-items:center;justify-content:center;gap:0;padding:40px 20px 6px}
+  .pd{width:12px;height:12px;border-radius:50%;background:var(--line);border:2px solid transparent;transition:.4s}
+  .pd.done{background:var(--gold);box-shadow:0 0 10px rgba(212,162,78,.5)}
+  .pd.cur{border-color:var(--gold-bright);background:var(--panel)}
+  .pln{width:52px;height:2px;background:var(--line);margin:0 -4px}
+  .pln.done{background:var(--gold)}
+  .prog-label{text-align:center;font-size:10.5px;color:var(--dim);letter-spacing:3px;margin-bottom:4px}
+
+  /* 封面 */
+  .cover{height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding:26px 24px 40px;
+    background:radial-gradient(ellipse 80% 45% at 65% 18%,rgba(212,162,78,.22),transparent),
+    linear-gradient(180deg,#12100c,#0a0806)}
+  .cover .bd{align-self:flex-start;font-size:10px;letter-spacing:3px;color:var(--gold);
+    border:1px solid var(--gold-dim);padding:4px 11px;margin-bottom:16px}
+  .cover h1{font-size:36px;font-weight:800;letter-spacing:2px;line-height:1.3;margin-bottom:12px}
+  .cover h1 em{font-style:normal;color:var(--gold)}
+  .cover p{font-size:13px;color:var(--dim);line-height:1.9;margin-bottom:20px}
+  .cover .meta{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:24px}
+  .cover .meta span{font-size:10.5px;color:var(--dim);border:1px solid var(--line);padding:3px 9px;border-radius:99px}
+  .btn{display:block;width:100%;border:none;cursor:pointer;color:#1a1206;font-weight:700;
+    background:linear-gradient(135deg,var(--gold-bright),var(--gold));padding:15px;border-radius:12px;
+    font-size:15px;letter-spacing:4px;transition:.2s;box-shadow:0 8px 24px rgba(212,162,78,.22)}
+  .btn:hover{transform:translateY(-2px)}
+  .btn.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold-dim);letter-spacing:1px;font-weight:600;font-size:12.5px}
+  .cover .ft{margin-top:12px;text-align:center;font-size:10.5px;color:var(--dim)}
+
+  /* 剧情态 */
+  .state{padding:14px 24px 30px;display:flex;flex-direction:column;min-height:calc(100% - 70px)}
+  .letter{
+    background:linear-gradient(160deg,#241c11,#171310);border:1px solid #3a2f1f;border-radius:14px;
+    padding:22px 20px 24px;position:relative;flex:1;
+  }
+  .letter::before{content:"";position:absolute;top:12px;left:20px;right:20px;height:1px;
+    background:linear-gradient(90deg,transparent,#3a2f1f,transparent)}
+  .eyebrow{font-size:10px;letter-spacing:4px;color:var(--gold);margin-bottom:10px}
+  .ltitle{font-size:19px;font-weight:800;letter-spacing:1px;margin-bottom:16px}
+  .lbody{font-size:14px;line-height:2.15;color:var(--text)}
+  .lbody em{font-style:normal;color:var(--gold-bright)}
+  .lbody p{margin-bottom:14px}
+  .lbody p:last-child{margin-bottom:0}
+
+  /* 任务卡 */
+  .task{
+    background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--gold);
+    border-radius:13px;padding:16px 18px;margin-top:14px;
+  }
+  .task .tt{font-size:10px;letter-spacing:3px;color:var(--gold);margin-bottom:10px}
+  .task .row{display:flex;gap:10px;margin-bottom:10px}
+  .task .row:last-child{margin-bottom:0}
+  .task .ic{font-size:14px;width:20px;flex-shrink:0;text-align:center}
+  .task .tx{font-size:13px;line-height:1.8}
+  .task .tx b{color:var(--gold-bright)}
+  .task .tx small{display:block;color:var(--dim);font-size:11px}
+
+  .btn-row{display:flex;gap:9px;margin-top:16px}
+  .btn-row .btn{letter-spacing:1px;font-size:13.5px;padding:13px}
+  .btn.sml{width:auto;padding:9px 18px;border-radius:9px;font-size:12.5px;letter-spacing:1px}
+
+  /* 验证态 */
+  .verify-box{margin-top:16px}
+  .vinput{
+    width:100%;background:var(--panel);border:1px solid var(--line);color:var(--text);
+    font-size:16px;letter-spacing:3px;padding:13px;border-radius:11px;outline:none;text-align:center;
+  }
+  .vinput:focus{border-color:var(--gold-dim)}
+  .err{font-size:11.5px;color:var(--red);margin-top:9px;display:none;line-height:1.7}
+  .err.show{display:block;animation:shk .4s}
+  @keyframes shk{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  .hint-btn{border:none;background:transparent;color:var(--gold-dim);cursor:pointer;font-size:11.5px;margin-top:10px;padding:5px 0}
+  .hint-btn:hover{color:var(--gold)}
+  .hint-txt{font-size:12px;line-height:1.8;color:var(--dim);background:var(--panel);
+    border-radius:9px;padding:10px 13px;margin-top:7px;display:none}
+  .hint-txt.show{display:block;animation:fu .3s}
+  @keyframes fu{from{opacity:0;transform:translateY(5px)}to{opacity:1}}
+
+  .photos{display:flex;gap:9px;justify-content:center;margin-top:16px}
+  .po{width:100px;cursor:pointer;border-radius:11px;overflow:hidden;border:2px solid var(--line);background:var(--panel);transition:.2s}
+  .po:hover{border-color:var(--gold-dim);transform:translateY(-2px)}
+  .po .ph{height:72px;display:flex;align-items:center;justify-content:center}
+  .po .pl{font-size:10px;color:var(--dim);text-align:center;padding:6px 3px}
+  .po.wrong{animation:shk .4s;border-color:var(--red)}
+  .po.right{border-color:var(--gold);box-shadow:0 0 16px rgba(212,162,78,.4)}
+
+  .chat{display:flex;flex-direction:column;gap:10px;margin-top:16px;min-height:180px}
+  .chat-list{display:flex;flex-direction:column;gap:10px;flex:1;overflow-y:auto;scrollbar-width:none}
+  .chat-list::-webkit-scrollbar{display:none}
+  .msg{max-width:85%;padding:10px 13px;border-radius:13px;font-size:13px;line-height:1.8}
+  .msg.npc{align-self:flex-start;background:var(--panel2);border:1px solid var(--line);border-bottom-left-radius:4px}
+  .msg.me{align-self:flex-end;background:linear-gradient(135deg,#3d2f18,#2c2210);border:1px solid var(--gold-dim);border-bottom-right-radius:4px}
+  .msg .who{font-size:9.5px;color:var(--gold-dim);letter-spacing:1px;margin-bottom:3px}
+  .chat-in{display:flex;gap:8px;padding-top:8px}
+  .chat-in input{flex:1;background:var(--panel);border:1px solid var(--line);color:var(--text);
+    font-size:13.5px;padding:11px 13px;border-radius:10px;outline:none}
+  .chat-in input:focus{border-color:var(--gold-dim)}
+  .chat-in button{border:none;cursor:pointer;background:var(--gold);color:#1a1206;font-weight:600;
+    padding:0 16px;border-radius:10px;font-size:13px}
+
+  /* 通关闪层 */
+  .flash{position:fixed;inset:0;z-index:99;display:none;align-items:center;justify-content:center;
+    background:rgba(10,8,6,.93);backdrop-filter:blur(4px)}
+  .flash.show{display:flex;animation:fu .3s}
+  .fc{text-align:center;padding:30px;max-width:320px}
+  .fc .ic{font-size:40px;margin-bottom:12px}
+  .fc h3{font-size:19px;color:var(--gold-bright);letter-spacing:2px;margin-bottom:9px}
+  .fc p{font-size:12.5px;color:var(--dim);line-height:1.9}
+
+  /* 结局 */
+  .ending{min-height:100%;padding:44px 24px 40px;display:flex;flex-direction:column;
+    background:radial-gradient(ellipse 90% 50% at 50% 0%,rgba(212,162,78,.16),transparent),#0a0806}
+  .ending h2{text-align:center;font-size:22px;letter-spacing:6px;color:var(--gold-bright);margin-bottom:4px}
+  .ending .sub{text-align:center;font-size:10px;color:var(--dim);letter-spacing:3px;margin-bottom:22px}
+  .mem{background:linear-gradient(160deg,#2a2113,#171310 60%);border:1px solid var(--gold-dim);
+    border-radius:16px;padding:24px 20px}
+  .mem .seal{width:58px;height:58px;margin:0 auto 12px;border:2px solid var(--gold);border-radius:50%;
+    display:flex;align-items:center;justify-content:center;transform:rotate(-12deg);font-size:20px;color:var(--gold)}
+  .mem h3{text-align:center;font-size:16.5px;color:var(--gold-bright);letter-spacing:2px;margin-bottom:14px}
+  .mem p{font-size:12.5px;line-height:2.1;color:var(--dim);text-align:justify}
+  .mem p b{color:var(--text)}
+  .stats{display:flex;gap:7px;margin:20px 0}
+  .ms{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:11px 4px;text-align:center}
+  .ms .v{font-size:16px;font-weight:700;color:var(--gold-bright)}
+  .ms .k{font-size:9.5px;color:var(--dim);margin-top:3px;letter-spacing:1px}
+  .ending .ft{text-align:center;font-size:10.5px;color:var(--dim);margin-top:12px;line-height:1.8}
+
+  /* ============ 流程侧注 ============ */
+  .side{flex:1;min-width:260px;max-width:330px}
+  .side h4{font-size:13px;color:var(--gold);letter-spacing:2px;margin-bottom:14px}
+  .step{border:1px solid var(--line);border-left:3px solid var(--gold-dim);border-radius:11px;
+    padding:13px 15px;margin-bottom:10px;background:var(--panel)}
+  .step.on{border-left-color:var(--gold);background:var(--panel2)}
+  .step .st{font-size:12.5px;font-weight:700;margin-bottom:4px}
+  .step .sd{font-size:11.5px;color:var(--dim);line-height:1.8}
+  .step .sd b{color:var(--gold-bright)}
+  .side .note{font-size:11px;color:var(--dim);line-height:1.9;border-top:1px dashed var(--line);
+    margin-top:16px;padding-top:14px}
+  .side .note b{color:var(--gold)}
+
+  /* ============ 创作者端 ============ */
+  .creator{display:flex;flex-direction:column;gap:18px}
+  .cr-intro{font-size:12.5px;color:var(--dim);line-height:2;text-align:center}
+  .cr-intro b{color:var(--gold-bright)}
+  .cards{display:flex;flex-direction:column;gap:14px}
+  .ccard{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px 20px;
+    animation:fu .3s}
+  .ccard .ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .ccard .cn{font-size:14.5px;font-weight:700}
+  .ccard .cp{font-size:10px;color:var(--dim)}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:10.5px;letter-spacing:2px;color:var(--gold);margin-bottom:6px}
+  .field textarea,.field select,.field input{
+    width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+    color:var(--text);font-size:12.5px;padding:10px 12px;outline:none;font-family:inherit;line-height:1.8;resize:none;
+  }
+  .field textarea:focus,.field select:focus,.field input:focus{border-color:var(--gold-dim)}
+  .field select{appearance:none;cursor:pointer}
+  .frow{display:flex;gap:10px}
+  .frow .field{flex:1}
+  .ccard .hint-list{font-size:11px;color:var(--dim);line-height:1.9;background:var(--panel2);
+    border-radius:9px;padding:9px 12px;margin-bottom:12px}
+  .ccard .hint-list b{color:var(--gold)}
+  .cr-actions{display:flex;gap:10px;justify-content:center}
+  .cr-actions .btn{width:auto;padding:12px 34px;font-size:13px;letter-spacing:2px}
+
+  .toast{position:fixed;top:64px;left:50%;transform:translateX(-50%) translateY(-14px);
+    background:var(--panel2);border:1px solid var(--gold-dim);color:var(--text);font-size:12.5px;
+    padding:10px 20px;border-radius:99px;z-index:200;opacity:0;transition:.35s;pointer-events:none;
+    box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media(max-width:820px){.side{max-width:360px;margin:0 auto}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><div class="mk"><span>谜</span></div>城市谜旅 · V2 减法版</div>
+  <div class="tabs">
+    <button id="tabP" class="active" onclick="mode('player')">玩家端</button>
+    <button id="tabC" onclick="mode('creator')">创作者端</button>
+  </div>
+</header>
+
+<div class="stage">
+
+<!-- ================= 玩家端 ================= -->
+<section id="playerMode">
+  <div class="flow-banner" id="flowBanner">
+    <div class="fb" id="fb0"><b>① 线上</b> 读剧情</div><span class="arrow">→</span>
+    <div class="fb" id="fb1"><b>② 线下</b> 按指引行动</div><span class="arrow">→</span>
+    <div class="fb" id="fb2"><b>③ 线上</b> 验证推进</div><span class="arrow">↻</span>
+    <div class="fb">下一关</div>
+  </div>
+
+  <div class="phone-wrap">
+    <div class="phone">
+      <div class="screen" id="screen">
+
+        <!-- 封面 -->
+        <div class="cover" id="scrCover">
+          <div class="bd">一 张 信 纸 · 三 段 路 途</div>
+          <h1>长夜<em>信使</em></h1>
+          <p>四十年前的雨夜，邮差顾长风送出最后一封信后消失在梧桐老街。<br>今晚，这封信送到了你手上——它等了四十年。</p>
+          <div class="meta"><span>⏱ 40 分钟</span><span>👥 2 人协作</span><span>🧩 悬疑</span></div>
+          <button class="btn" onclick="start()">开 始</button>
+          <div class="ft">答案不在屏幕里，在你走的路上</div>
+        </div>
+
+        <!-- 流程容器 -->
+        <div id="scrFlow" style="display:none"></div>
+
+      </div>
+    </div>
+
+    <!-- 流程侧注 -->
+    <div class="side">
+      <h4>你正在经历的循环</h4>
+      <div class="step" id="step0"><div class="st">① 剧情态 · 线上</div><div class="sd">读一封推进故事的信。<b>看屏幕的时间被刻意压缩</b>——一屏讲完，立刻把你推向线下。</div></div>
+      <div class="step" id="step1"><div class="st">② 任务卡 · 线下</div><div class="sd">只回答两件事：<b>去哪</b>（文字指引，不依赖地图）和<b>做什么</b>（分工观察）。放下手机，去看环境。</div></div>
+      <div class="step" id="step2"><div class="st">③ 验证 · 线上</div><div class="sd">回到线上提交答案——文字、拍照或对话三种之一。<b>卡住只会消耗提示，永远解得开。</b></div></div>
+      <div class="note">
+        <b>注意这里没有地图。</b>指引全靠文字描述 + 环境本身：谜底就是那块铜牌、那个招牌、那行碑文。游戏逻辑<b>零依赖</b>定位和地图 SDK——这是可行性问题的解法。
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 创作者端 ================= -->
+<section id="creatorMode" style="display:none">
+  <div class="cr-intro">
+    创作者的工作流 = <b>填一叠卡片</b>。玩家端的每一屏，就是下面卡片里的一个字段：<br>
+    剧情态 ↔ 「本章剧情」 · 任务卡 ↔ 「线下指引」 · 验证态 ↔ 「验证方式 + 分级提示」
+  </div>
+  <div class="cards" id="cards"></div>
+  <div class="cr-actions">
+    <button class="btn ghost" style="letter-spacing:1px" onclick="addCard()">＋ 添加一章</button>
+    <button class="btn" onclick="toast('✓ 已发布 · 3 个章节接入剧情线，玩家端立即可玩')">发 布 剧 本</button>
+  </div>
+</section>
+</div>
+
+<div class="flash" id="flash">
+  <div class="fc">
+    <div class="ic">✦</div>
+    <h3>验证通过</h3>
+    <p id="flashDesc"></p>
+    <button class="btn sml" style="margin:18px auto 0;display:block" onclick="closeFlash()">进入下一章</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 数据：玩家端三章 ================= */
+const CH=[
+{
+  eyebrow:'第 一 章',title:'铜铃',
+  story:`<p>暮色里，你站在梧桐老街的入口。<em>四十年前的雨夜</em>，邮差顾长风从这里取走最后一封信，再没有人见过他。</p>
+  <p>你手里的信只有一句话：「想知道我去了哪，先记住我出发的年份。它刻在铜上，伸手去摸。」</p>`,
+  task:{go:'沿主街步行约百米，找墙角那只<b>挂着铜铃的老邮筒</b>',
+        do:'一人读信，另一人绕到邮筒<b>侧面</b>，找到小铜牌上的<b>四位数字年份</b>',
+        note:'步行约 2 分钟 · 全程人行道'},
+  verify:{type:'input',label:'输入铜牌上的四位年份',answer:'1937',
+    err:'铜铃轻轻晃了晃，像在说：年份不对。再摸摸那块铜牌。'},
+  hints:['别看邮筒正面——侧面有一块小铜牌','铜牌第一行是「投用」，年份在下一行','是一个三〇年代的年份：19__'],
+  ok:'邮筒底部「咔」地弹开暗格，第二封信躺在里面。信封上画着一盏灯笼。'
+},
+{
+  eyebrow:'第 二 章',title:'暗号',
+  story:`<p>灯笼巷深处，只有一家店还亮着灯——<em>老周钟表店</em>。</p>
+  <p>第二封信末尾写着：「守店的人等一句暗号，等了四十年。暗号就刻在<b>他的招牌</b>里——长夜之后，天总要亮。」</p>`,
+  task:{go:'进店，找柜台后<b>擦拭怀表的老人</b>',
+        do:'一人抬头读<b>招牌上的刻字</b>，一人组织成完整的话，<b>向老周说出暗号</b>',
+        note:'店内消费不强制 · 对完暗号再走'},
+  verify:{type:'chat',keyword:'长夜将尽',
+    npc:'老周 · 钟表店'},
+  hints:['招牌上刻着四个字','暗号以「长夜」开头','完整暗号：长夜将尽'],
+  ok:'老人合上怀表，从抽屉取出一枚黄铜齿轮：「钟楼的钥匙，顾长风留下的。」'
+},
+{
+  eyebrow:'第 三 章',title:'碑文',
+  story:`<p>齿轮咬合，钟楼的门开了。楼梯尽头的墙角立着一块<em>建塔碑文</em>，被岁月磨得斑驳。</p>
+  <p>最后一封信只有一行字：「碑文里，有一个<em>本不属于它的字</em>。找到它，你就找到了我。」</p>`,
+  task:{go:'登上钟楼二层，找到<b>墙角的石碑</b>',
+        do:'一人用手机<b>拍下三处细节</b>，另一人对照信件，找出<b>刻痕明显更新</b>的那一处',
+        note:'楼梯较陡 · 注意脚下'},
+  verify:{type:'photo',
+    opts:[{l:'门牌',w:1},{l:'雕花木门',w:1},{l:'碑文末尾',w:0}],
+    err:'这处属于老街的日常，不是那个「多出来的字」。注意刻痕的新旧。'},
+  hints:['碑文是民国刻的，看年代','三张照片里，两张属于同一时代','「长夜将尽」四个字被补刻在碑文末尾'],
+  ok:'碑文末尾「长夜将尽」的刻痕明显更新。指尖抚过「尽」字——它凹陷下去，是一枚机关。钟声响起。'
+}
+];
+
+/* ================= 玩家端状态机 ================= */
+let g={ch:0,phase:'story',hints:[0,0,0],used:0,t0:null,done:[false,false,false]};
+
+function mode(m){
+  const p=document.getElementById('playerMode'),c=document.getElementById('creatorMode');
+  const tp=document.getElementById('tabP'),tc=document.getElementById('tabC');
+  if(m==='player'){p.style.display='block';c.style.display='none';tp.classList.add('active');tc.classList.remove('active');}
+  else{p.style.display='none';c.style.display='block';tc.classList.add('active');tp.classList.remove('active');renderCards();}
+}
+
+function start(){
+  document.getElementById('scrCover').style.display='none';
+  document.getElementById('scrFlow').style.display='block';
+  g.t0=Date.now();
+  render();
+}
+function render(){
+  const ch=CH[g.ch], el=document.getElementById('scrFlow');
+  /* 顶部进度点 */
+  let dots=`<div class="prog">`;
+  CH.forEach((_,i)=>{
+    dots+=`<div class="pd ${g.done[i]?'done':(i===g.ch?'cur':'')}"></div>`;
+    if(i<CH.length-1)dots+=`<div class="pln ${g.done[i]?'done':''}"></div>`;
+  });
+  dots+=`</div><div class="prog-label">第 ${g.ch+1} / ${CH.length} 关</div>`;
+
+  if(g.phase==='story'){
+    el.innerHTML=dots+`
+      <div class="state">
+        <div class="letter">
+          <div class="eyebrow">${ch.eyebrow}</div>
+          <div class="ltitle">${ch.title}</div>
+          <div class="lbody">${ch.story}</div>
+        </div>
+        <div class="btn-row"><button class="btn" onclick="g.phase='task';render()">接 受 任 务 →</button></div>
+      </div>`;
+    markFlow(0);
+  }
+  else if(g.phase==='task'){
+    el.innerHTML=dots+`
+      <div class="state">
+        <div class="letter">
+          <div class="eyebrow">任 务 卡</div>
+          <div class="ltitle">现在，放下手机</div>
+          <div class="task">
+            <div class="tt">WHERE · 去哪</div>
+            <div class="row"><div class="ic">📍</div><div class="tx">${ch.task.go}<small>${ch.task.note}</small></div></div>
+            <div class="tt" style="margin-top:12px">WHAT · 做什么</div>
+            <div class="row"><div class="ic">🔍</div><div class="tx">${ch.task.do}</div></div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" onclick="g.phase='verify';render()">我找到了 · 去验证</button>
+        </div>
+      </div>`;
+    markFlow(1);
+  }
+  else if(g.phase==='verify'){
+    let v='';
+    if(ch.verify.type==='input'){
+      v=`<div class="verify-box">
+          <input class="vinput" id="vin" placeholder="${ch.verify.label}" maxlength="6" inputmode="numeric" onkeydown="if(event.key==='Enter')check()">
+          <button class="btn" style="margin-top:10px" onclick="check()">提 交</button>
+          <div class="err" id="verr">${ch.verify.err}</div>
+        </div>`;
+    }else if(ch.verify.type==='photo'){
+      v=`<div class="photos">
+          ${ch.verify.opts.map((o,i)=>`<div class="po" onclick="pick(this,${o.w},${i})">
+            <div class="ph">${photoSvg(i)}</div><div class="pl">${o.l}</div></div>`).join('')}
+        </div>
+        <div class="err" id="verr" style="text-align:center">${ch.verify.err}</div>`;
+    }else if(ch.verify.type==='chat'){
+      v=`<div class="chat">
+          <div class="chat-list" id="clist">
+            <div class="msg npc"><div class="who">${ch.verify.npc}</div>……夜路不好走。说吧，你们找我做什么。</div>
+          </div>
+          <div class="chat-in">
+            <input id="cin" placeholder="向老周说出暗号……" onkeydown="if(event.key==='Enter')say()">
+            <button onclick="say()">发送</button>
+          </div>
+        </div>`;
+    }
+    el.innerHTML=dots+`
+      <div class="state">
+        <div class="letter">
+          <div class="eyebrow">验 证</div>
+          <div class="ltitle">说出你的答案</div>
+          ${v}
+          <button class="hint-btn" id="hbtn" onclick="hint()">💡 卡住了？请求提示</button>
+          <div class="hint-txt" id="htxt"></div>
+        </div>
+      </div>`;
+    markFlow(2);
+  }
+  document.getElementById('screen').scrollTop=0;
+}
+
+function photoSvg(i){
+  if(i===0)return '<svg width="64" height="54"><rect x="7" y="8" width="50" height="38" rx="4" fill="#1c1710" stroke="#3a2f1f" stroke-width="2"/><text x="32" y="31" fill="#6a5c48" font-size="9" text-anchor="middle">梧桐17号</text></svg>';
+  if(i===1)return '<svg width="64" height="54"><rect x="10" y="6" width="44" height="42" rx="3" fill="#1c1710" stroke="#3a2f1f" stroke-width="2"/><path d="M10 18 Q32 5 54 18" stroke="#6a5c48" fill="none" stroke-width="2"/></svg>';
+  return '<svg width="64" height="54"><rect x="8" y="5" width="48" height="44" rx="2" fill="#1c1710" stroke="#3a2f1f" stroke-width="2"/><line x1="14" y1="16" x2="50" y2="16" stroke="#4a3f2f"/><line x1="14" y1="24" x2="46" y2="24" stroke="#4a3f2f"/><text x="32" y="40" fill="#d4a24e" font-size="8" text-anchor="middle">长夜将尽</text></svg>';
+}
+
+/* 流程高亮 */
+function markFlow(i){
+  [0,1,2].forEach(n=>{
+    document.getElementById('fb'+n).classList.toggle('on',n===i);
+    document.getElementById('step'+n).classList.toggle('on',n===i);
+  });
+}
+
+/* 验证逻辑 */
+function check(){
+  const ch=CH[g.ch];
+  if(document.getElementById('vin').value.trim()===ch.verify.answer){pass();}
+  else{const e=document.getElementById('verr');e.classList.remove('show');void e.offsetWidth;e.classList.add('show');}
+}
+function pick(el,w){
+  if(w===0){el.classList.add('right');setTimeout(pass,600);}
+  else{el.classList.remove('wrong');void el.offsetWidth;el.classList.add('wrong');
+    const e=document.getElementById('verr');if(e){e.classList.remove('show');void e.offsetWidth;e.classList.add('show');}}
+}
+function say(){
+  const ch=CH[g.ch],inp=document.getElementById('cin'),list=document.getElementById('clist');
+  const v=inp.value.trim();if(!v)return;
+  list.insertAdjacentHTML('beforeend',`<div class="msg me"><div class="who">你</div>${esc(v)}</div>`);
+  inp.value='';list.scrollTop=list.scrollHeight;
+  setTimeout(()=>{
+    let r;
+    const clean=v.replace(/[，。,.!！?？\s]/g,'');
+    if(clean.includes(ch.verify.keyword)||ch.verify.keyword.includes(clean)&&clean.length>=4){
+      list.insertAdjacentHTML('beforeend',`<div class="msg npc"><div class="who">${ch.verify.npc}</div>……他沉默几秒，缓缓点头：「四十年了，终于有人把这句话说完整了。」</div>`);
+      list.scrollTop=list.scrollHeight;setTimeout(pass,900);return;
+    }
+    if(v.includes('暗号')||v.includes('口令'))r='「我这条街的规矩，只听完整的话。信上写着什么，就说什么。」';
+    else if(v.includes('顾')||v.includes('信'))r='「顾长风……那是个把每封信当命的人。想找他，先把该说的话说对。」';
+    else if(v.includes('你好')||v.includes('老板'))r='「夜里来钟表店的，要么修表，要么找答案。你们是哪一种？」';
+    else r='老人摇头，继续擦怀表：「一句都不是我要听的。抬头，看看我的招牌。」';
+    list.insertAdjacentHTML('beforeend',`<div class="msg npc"><div class="who">${ch.verify.npc}</div>${r}</div>`);
+    list.scrollTop=list.scrollHeight;
+  },550);
+}
+function hint(){
+  const ch=CH[g.ch];
+  if(g.hints[g.ch]>=ch.hints.length){toast('提示已全部给出 · 答案就在眼前');return;}
+  const h=document.getElementById('htxt');
+  h.innerHTML=(g.hints[g.ch]>0?h.innerHTML+'<br>':'')+ch.hints[g.hints[g.ch]];
+  h.classList.add('show');
+  g.hints[g.ch]++;g.used++;
+  const b=document.getElementById('hbtn');
+  if(g.hints[g.ch]>=ch.hints.length){b.textContent='💡 提示已全部给出';b.disabled=true;b.style.opacity=.5;}
+  else b.textContent=`💡 再要一条（剩 ${ch.hints.length-g.hints[g.ch]} 条）`;
+}
+function pass(){
+  const ch=CH[g.ch];
+  g.done[g.ch]=true;
+  document.getElementById('flashDesc').textContent=ch.ok;
+  document.getElementById('flash').classList.add('show');
+}
+function closeFlash(){
+  document.getElementById('flash').classList.remove('show');
+  if(g.ch<CH.length-1){g.ch++;g.phase='story';render();}
+  else ending();
+}
+function ending(){
+  const min=Math.max(1,Math.floor((Date.now()-g.t0)/60000));
+  document.getElementById('scrFlow').innerHTML=`
+  <div class="ending">
+    <h2>真 相</h2><div class="sub">LONG NIGHT · THE MESSENGER</div>
+    <div class="mem">
+      <div class="seal">✉</div><h3>长夜信使 · 纪念卡</h3>
+      <p>顾长风没有失踪。<b>那封最后的信，是写给四十年后替他送信的人。</b>钟楼顶层，他守着没人认领的信，一封封送到了今天。最后一封，写着你的名字。<br><br><b>长夜将尽，信总会送到。</b></p>
+    </div>
+    <div class="stats">
+      <div class="ms"><div class="v">${min} 分</div><div class="k">用时</div></div>
+      <div class="ms"><div class="v">3/3</div><div class="k">关卡</div></div>
+      <div class="ms"><div class="v">${g.used}</div><div class="k">提示</div></div>
+    </div>
+    <button class="btn" onclick="toast('✉ 纪念卡已发送给你的队友')">把纪念卡发给队友</button>
+    <div class="ft">这段路，是你们两个人一起走完的</div>
+  </div>`;
+}
+
+/* ================= 创作者端：卡片编辑器 ================= */
+const CARDDATA=CH.map((c,i)=>({
+  title:c.eyebrow+' · '+c.title,
+  story:c.story.replace(/<\/?p>|<\/?em>|<\/?b>/g,'').trim(),
+  go:c.task.go.replace(/<\/?b>|<\/?small>/g,''),
+  do:c.task.do.replace(/<\/?b>/g,''),
+  type:{input:'文字答案',chat:'对话暗号',photo:'拍照识别'}[c.verify.type],
+  answer:c.verify.answer||c.verify.keyword||'拍照识别',
+  hints:c.hints
+}));
+
+function renderCards(){
+  const el=document.getElementById('cards');
+  el.innerHTML=CARDDATA.map((c,i)=>`
+  <div class="ccard">
+    <div class="ch"><div class="cn">${i+1}. ${c.title}</div>
+      <div class="cp">玩家端对应：剧情屏 → 任务卡 → 验证屏</div></div>
+    <div class="field"><label>① 本章剧情（玩家：剧情态）</label>
+      <textarea rows="3">${c.story}</textarea></div>
+    <div class="frow">
+      <div class="field"><label>② 去哪（玩家：WHERE）</label><textarea rows="2">${c.go}</textarea></div>
+      <div class="field"><label>③ 做什么（玩家：WHAT）</label><textarea rows="2">${c.do}</textarea></div>
+    </div>
+    <div class="frow">
+      <div class="field"><label>④ 验证方式</label>
+        <select><option ${c.type==='文字答案'?'selected':''}>文字答案</option><option ${c.type==='对话暗号'?'selected':''}>对话暗号</option><option ${c.type==='拍照识别'?'selected':''}>拍照识别</option><option>现场二维码</option></select></div>
+      <div class="field"><label>⑤ 标准答案</label><input value="${c.answer}"></div>
+    </div>
+    <div class="field"><label>⑥ 分级提示（逐步释放，保证永远解得开）</label>
+      <div class="hint-list"><b>提示1</b>：${c.hints[0]} · <b>提示2</b>：${c.hints[1]} · <b>提示3</b>：${c.hints[2]}</div>
+      <button class="btn ghost sml" onclick="toast('✦ AI 已根据谜题难度补写 3 条分级提示')">✦ 让 AI 补写提示</button>
+    </div>
+  </div>`).join('');
+}
+function addCard(){
+  CARDDATA.push({title:'新章节 · 未命名',story:'在这里写下这一章的故事……',go:'描述怎么走到下一站',do:'描述玩家在现场要观察什么',type:'文字答案',answer:'',hints:['','','']});
+  renderCards();
+  toast('✦ 已添加章节 · 自动接入剧情线');
+}
+
+/* toast */
+let tt=null;
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');
+  clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2300);}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+</script>
+</body>
+</html>
