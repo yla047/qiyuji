@@ -12,3 +12,7 @@ cloud/data/*.json
 .codebuddy/
 preview/
 .DS_Store
+
+# 构建产物（bash deploy.sh 生成）
+cloud/public/
+.cloudstudio
