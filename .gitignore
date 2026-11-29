@@ -4,7 +4,7 @@ dist/
 *.log
 
 # 线上数据与密钥：绝不入库（发布前由 publish.sh 从线上拉取）
-cloud/data/*.json
+cloud/data/*
 !cloud/data/.gitkeep
 
 # 沙箱/预览临时文件
