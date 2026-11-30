@@ -271,10 +271,29 @@ const server = http.createServer(async (req, res) => {
       pl.progress = pl.progress || {};
       const prev = pl.progress[key] || {};
       const patch = clampProgress(d.patch || {});
+      /* ===== V2 进度保护：非显式重置（reset:true）的写入，进度只进不退 =====
+         背景：页面重开竞态期玩家误点"开始"会把云端存档清零（实测丢过 16 关档）。
+         规则：
+           1) 归零型写入（第0关、零进度）→ 直接保留旧档
+           2) 其余写入 → done 按位只增不减，ch 不倒退，finishedAt 不丢
+           3) 玩家显式"从头开始 / 再玩一次"（reset:true）→ 允许正常清档重记 */
+      const explicitReset = d.reset === true;
+      if (!explicitReset) {
+        const zeroWipe = Array.isArray(patch.done) && patch.done.length > 1 && patch.done.every(x => !x) && (patch.ch || 0) === 0;
+        const hasReal = (Array.isArray(prev.done) && prev.done.some(Boolean)) || (prev.ch || 0) > 0;
+        if (zeroWipe && hasReal) return json(res, 200, { ok: true, progress: prev, protected: true });
+        if (Array.isArray(patch.done) && Array.isArray(prev.done)) {
+          const len = Math.max(patch.done.length, prev.done.length);
+          const merged = new Array(len);
+          for (let i = 0; i < len; i++) merged[i] = patch.done[i] === true || prev.done[i] === true;
+          patch.done = merged;
+        }
+        if (hasReal && (patch.ch || 0) < (prev.ch || 0)) patch.ch = prev.ch;
+      }
+      if (prev.finishedAt && !explicitReset) patch.finishedAt = prev.finishedAt;
       if (patch.done) { for (let i = 0; i < patch.done.length; i++) if (patch.done[i] && prev.done && prev.done[i]) patch.done[i] = true; }
       if (patch.hints && prev.hints) { for (let i = 0; i < patch.hints.length; i++) if (prev.hints[i] != null && patch.hints[i] == null) patch.hints[i] = prev.hints[i]; }
       if (!patch.startedAt && prev.startedAt) patch.startedAt = prev.startedAt;
-      if (prev.finishedAt) patch.finishedAt = prev.finishedAt;
       pl.progress[key] = Object.assign({}, prev, patch);
       savePlayers();
       return json(res, 200, { ok: true, progress: pl.progress[key] });
@@ -297,7 +316,7 @@ const server = http.createServer(async (req, res) => {
       }
       res.writeHead(405); return res.end();
     }
-    if (p === '/api/ping') return json(res, 200, { v: state.v, t: Date.now() });
+    if (p === '/api/ping') return json(res, 200, { v: state.v, ver: VERSION, t: Date.now() });
     if (p.startsWith('/api/') || p.startsWith('/auth/')) { res.writeHead(404); return res.end(); }
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
     staticFile(req, res, p);
@@ -308,4 +327,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, '0.0.0.0', () => console.log('qiyuji cloud on :' + PORT, 'semi login', SEMI_ENABLED ? 'enabled' : 'NOT configured'));
+const VERSION = 'V2';   // 内部版本号：与 docs/版本记录.md、git tag 对应，/api/ping 可查
+server.listen(PORT, '0.0.0.0', () => console.log('qiyuji cloud on :' + PORT, 'ver', VERSION, 'semi login', SEMI_ENABLED ? 'enabled' : 'NOT configured'));

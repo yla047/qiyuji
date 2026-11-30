@@ -765,8 +765,12 @@ function renderMe(){
   if(ME)document.getElementById('meHandle').textContent=ME.handle||('Semi 用户 '+String(ME.sub).slice(0,6));
 }
 function afterLogin(){
-  hideGate();renderMe();loadProgress();
-  if(gateKind==='creator'&&APP_MODE!=='player'){mode('creator');}
+  hideGate();renderMe();
+  loadProgCache();          /* 先用本机缓存秒显"继续"按钮，再等云端刷新 */
+  loadProgress();
+  if(gateKind==='creator'&&APP_MODE!=='player'){mode('creator');
+    if(typeof cloudPush==='function')cloudPush(true);   /* 重登后自动补推一次本机剧本库（防上次 401 丢稿） */
+  }
   else{if(location.hash)parseHash();}
   gateKind=null;
   /* 登录后刷新一次剧本库，让首页出现账号栏 */
@@ -782,7 +786,7 @@ function checkLogin(){
     }
     if(gateKind==='creator'&&ME.role!=='creator'){ME=null;renderMe();document.getElementById('gateErr').textContent='这个账号不是创作者，请输入内部密码。';return null;}
     if(gateKind)afterLogin();
-    else loadProgress();
+    else{loadProgCache()&&refreshViews();loadProgress();}
     return ME;
   }).catch(()=>{if(gateKind)document.getElementById('gateErr').textContent='网络异常，稍后再试。';return null;});
 }
@@ -1033,12 +1037,27 @@ function showCover(){
 }
 /* 开始界面按钮：有存档 → 继续 / 从头开始；否则 → 开始 */
 function startButtons(single){
-  if(!single||g.preview)return `<button class="btn" onclick="start()">开 始</button>`;
+  if(g.preview)return `<button class="btn" onclick="start()">开 始</button>`;
+  if(!progReady)return `<button class="btn" disabled style="opacity:.55">正在同步进度…</button>`;
+  if(!single)return `<button class="btn" onclick="start()">开 始</button>`;
   const p=MY.progress[single.id];
   const hasSave=p&&!p.finishedAt&&(p.ch>0||(p.done||[]).some(Boolean));
-  if(!hasSave)return `<button class="btn" onclick="start()">开 始</button>`;
+  if(!hasSave){
+    if(p&&p.finishedAt)return `<button class="btn" onclick="askReplay()">再玩一次</button>`;
+    return `<button class="btn" onclick="start()">开 始</button>`;
+  }
   return `<button class="btn" onclick="start(true)">继续 · 第 ${Math.min((p.ch||0)+1,p.total||99)} 关</button>
-    <button class="btn ghost" style="margin-top:8px" onclick="start(false)">从头开始</button>`;
+    <button class="btn ghost" style="margin-top:8px" onclick="askReset()">从头开始</button>`;
+}
+/* 从头开始：先确认，避免手滑清存档 */
+function askReset(){
+  const p=MY.progress[progKey()];
+  const n=(p&&p.total)?Math.min((p.ch||0)+1,p.total):(((p&&(p.done||[]).filter(Boolean).length)||0)+1);
+  ask(`确定从头开始？<br><small style="color:var(--dim)">已进行到第 ${n} 关的进度将被清除</small>`,()=>start(false,true));
+}
+/* 再玩一次：通关后重开，同样先确认（带 reset 才能重新计档） */
+function askReplay(){
+  ask(`再玩一次？<br><small style="color:var(--dim)">上一次的通关记录将重新开始</small>`,()=>start(false,true));
 }
 function leaveCover(){
   if(g.preview){
@@ -1081,7 +1100,9 @@ function parseHash(){
     if(ids.length>=2){g.scriptIds=ids;showCover();return;}}
 }
 
-function start(resume){
+function start(resume,reset){
+  /* 进度还没同步完时禁止开局：杜绝竞态期误点"开始"把云端存档覆盖 */
+  if(!g.preview&&!progReady){toast('正在同步你的进度，稍等一下…');return;}
   g.chapters=buildChapters(g.scriptIds);
   if(!g.chapters.length){toast('这个剧本还没有内容');leaveCover();return;}
   g.ch=0;g.phase='story';g.log=[];g.final=false;
@@ -1104,38 +1125,49 @@ function start(resume){
   document.getElementById('scrCover').style.display='none';
   document.getElementById('scrFlow').style.display='block';
   render();
-  saveProgress(true);
+  saveProgress(true,reset===true);
 }
 
 /* ===== 玩家进度：登录后存在账号里，换设备也能接着玩 =====
-   GET /api/progress → { progress }     POST /api/progress ← { key, patch, device } */
-let MY={progress:{}},progTimer=null;
+   GET /api/progress → { progress }     POST /api/progress ← { key, patch, device, reset } */
+let MY={progress:{}},progTimer=null,progReady=false;
+/* 本机缓存（按账号绑定）：页面重开时先用缓存秒显"继续"按钮，再等云端刷新 */
+function progCacheKey(){return 'qyj_prog_'+(ME?String(ME.sub):'anon');}
+function writeProgCache(){try{localStorage.setItem(progCacheKey(),JSON.stringify(MY.progress));}catch(e){}}
+function loadProgCache(){
+  try{
+    const c=JSON.parse(localStorage.getItem(progCacheKey()));
+    if(c&&typeof c==='object'&&Object.keys(c).length){MY.progress=c;progReady=true;return true;}
+  }catch(e){}
+  return false;
+}
 function loadProgress(){
   if(!ME)return;
   fetch('/api/progress',{cache:'no-store'}).then(r=>r.json()).then(d=>{
     if(!d||!d.progress)return;
-    MY.progress=d.progress;
+    MY.progress=d.progress;writeProgCache();
+    progReady=true;
     const home=document.getElementById('scrHome');
     if(home&&home.style.display!=='none'&&!document.querySelector('.tw-skip'))initPlayer();
-  }).catch(()=>{});
+  }).catch(()=>{progReady=true;});   /* 网络失败也放行：此时写入同样会失败，云端存档伤不到 */
 }
 function progKey(){
   const ids=g.scriptIds.map(i=>(SCRIPTS[i]&&SCRIPTS[i].id)||('idx'+i));
   return ids.length===1?ids[0]:'combo:'+ids.join('.');
 }
-function saveProgress(now){
+function saveProgress(now,reset){
   if(!ME||g.preview||!g.chapters.length)return;
   clearTimeout(progTimer);
-  if(!now){progTimer=setTimeout(()=>saveProgress(true),800);return;}
+  if(!now){progTimer=setTimeout(()=>saveProgress(true,reset),800);return;}
   const key=progKey();
-  const body={key,device:isDesk()?'desktop':'mobile',patch:{
+  const body={key,device:isDesk()?'desktop':'mobile',reset:reset===true,patch:{
     title:g.scriptIds.length===1?scriptLabel(SCRIPTS[g.scriptIds[0]]):'组合路线',
     mode:g.scriptIds.length===1?'single':'combo',
     ids:g.scriptIds.map(i=>(SCRIPTS[i]&&SCRIPTS[i].id)||('idx'+i)),
     ch:g.ch,done:g.done,hints:g.hints,answers:g.answers||{},used:g.used,
     startedAt:g.t0,lastAt:Date.now(),finishedAt:g.finishedAt||null,total:g.chapters.length}};
   fetch('/api/progress',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
-    .then(r=>r.json()).then(d=>{if(d&&d.progress)MY.progress[key]=d.progress;}).catch(()=>{});
+    .then(r=>r.json()).then(d=>{if(d&&d.progress){MY.progress[key]=d.progress;writeProgCache();}}).catch(()=>{});
 }
 function progState(s){   /* 某个剧本对当前玩家的状态：null 没玩过 | 'playing' | 'done' */
   if(!ME||!s||!s.id)return null;
