@@ -249,7 +249,7 @@
   .scroll-flow{padding:6px 22px 40px}
   .sch{padding:22px 0 10px;border-bottom:1px dashed var(--line)}
   .sch.sdone{opacity:.5}
-  .sok{margin:12px 0 4px;font-size:12.5px;line-height:1.9;color:var(--dim);padding:10px 14px;
+  .sok{margin:12px 0 4px;font-size:13.5px;line-height:1.95;color:var(--text);padding:10px 14px;
     border-left:2px solid var(--gold-dim);background:var(--panel);border-radius:0 10px 10px 0}
   .sok b{color:var(--gold);margin-right:6px}
   .scue{margin:18px 0 8px;text-align:center;font-size:10px;letter-spacing:4px;color:var(--gold-dim)}
@@ -301,7 +301,7 @@
   .fc{text-align:center;padding:30px;max-width:320px}
   .fc .ic{font-size:40px;margin-bottom:12px}
   .fc h3{font-size:19px;color:var(--gold-bright);letter-spacing:2px;margin-bottom:9px}
-  .fc p{font-size:12.5px;color:var(--dim);line-height:1.9}
+  .fc p{font-size:13.5px;color:var(--text);line-height:1.9}
 
   /* 结局 */
   .ending{min-height:100%;padding:44px 24px 40px;display:flex;flex-direction:column;
@@ -442,8 +442,9 @@
   .ed-set label{margin-left:6px}
   .series-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-2px 0 14px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;background:var(--panel)}
   .series-row .sr-t{font-size:10.5px;letter-spacing:2px;color:var(--gold);flex-shrink:0}
-  .series-row input{flex:1;min-width:180px;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-size:12px;padding:8px 10px;border-radius:9px;outline:none;font-family:inherit}
-  .series-row input:focus{border-color:var(--gold-dim)}
+  .series-row input,.series-row textarea{flex:1;min-width:180px;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-size:12px;padding:8px 10px;border-radius:9px;outline:none;font-family:inherit}
+  .series-row input:focus,.series-row textarea:focus{border-color:var(--gold-dim)}
+  .series-row input::placeholder,.series-row textarea::placeholder{color:var(--dim);opacity:.8}
 
   .toast{position:fixed;top:64px;left:50%;transform:translateX(-50%) translateY(-14px);
     background:var(--panel2);border:1px solid var(--gold-dim);color:var(--text);font-size:12.5px;
@@ -625,6 +626,10 @@
         <div class="series-row info-row">
           <span class="sr-t">一句话简介</span>
           <input id="ifDesc" placeholder="显示在剧本卡片上，一两句话" oninput="setInfo('desc',this.value)">
+        </div>
+        <div class="series-row info-row" style="align-items:flex-start">
+          <span class="sr-t" style="padding-top:8px">纪念卡</span>
+          <textarea id="ifEnding" rows="3" placeholder="通关后纪念卡上的结局文案；留空用默认" style="flex:1;resize:vertical;min-height:44px" oninput="setInfo('ending',this.value)"></textarea>
         </div>
         <div class="series-row">
           <span class="sr-t">剧本名与卷目</span>
@@ -1079,7 +1084,7 @@ function parseHash(){
 function start(resume){
   g.chapters=buildChapters(g.scriptIds);
   if(!g.chapters.length){toast('这个剧本还没有内容');leaveCover();return;}
-  g.ch=0;g.phase='story';g.log=[];
+  g.ch=0;g.phase='story';g.log=[];g.final=false;
   g.hints=g.chapters.map(()=>0);g.done=g.chapters.map(()=>false);g.used=0;
   g.answers={};g.finishedAt=null;g.t0=Date.now();
   /* 续玩：从云端进度恢复关卡、提示、作答与开始时间 */
@@ -1281,6 +1286,14 @@ function render(){
   }
   else if(layout==='scroll'){
     /* 长卷：叙事不翻页，解开后剧情接着往下走 */
+    if(g.final){
+      /* 最后一关已解开：完整卷轴 + 解开后的话 + 纪念卡入口 */
+      el.innerHTML=dots+`<div class="scroll-flow">
+        ${g.log.join('')}
+        <div class="btn-row" style="margin:30px 0 12px"><button class="btn" onclick="ending()">翻 开 纪 念 卡 →</button></div>
+      </div>`;
+      return;
+    }
     el.innerHTML=dots+`<div class="scroll-flow">
         ${g.log.join('')}
         ${storyBlock(ch,false)}
@@ -1468,14 +1481,26 @@ function hint(){
 }
 function pass(){
   const ch=g.chapters[g.ch];
+  const isLast=g.ch>=g.chapters.length-1;
   g.done[g.ch]=true;
   saveProgress();
   if(curLayout()==='scroll'){
     /* 长卷：不弹层、不翻页，结果写进叙事，下一章接着往下 */
     g.log.push(storyBlock(ch,true)+`<div class="sok"><b>✓ 第 ${g.ch+1} 关 · 已解开</b>${ch.ok}</div>`);
+    if(isLast){
+      /* 最后一关：解开后的话必须先看完，再翻开纪念卡 */
+      if(isDesk()){
+        document.getElementById('flashDesc').textContent=ch.ok;
+        document.querySelector('#flash .btn').textContent='翻 开 纪 念 卡';
+        document.getElementById('flash').classList.add('show');
+        return;
+      }
+      g.final=true;render();return;
+    }
     nextChapter();return;
   }
   document.getElementById('flashDesc').textContent=ch.ok;
+  document.querySelector('#flash .btn').textContent=isLast?'翻 开 纪 念 卡':'进入下一章';
   document.getElementById('flash').classList.add('show');
 }
 function nextChapter(){
@@ -1733,6 +1758,7 @@ function fillSelects(s){
   document.getElementById('ifCover').value=s.cover||'';
   document.getElementById('ifAuthor').value=s.author||'';
   document.getElementById('ifDesc').value=s.desc||'';
+  document.getElementById('ifEnding').value=s.ending||'';
   document.getElementById('ifPlace').value=f.place||'';
   document.getElementById('ifTheme').value=f.theme||'';
   document.getElementById('ifMins').value=f.mins||'';
